@@ -131,6 +131,34 @@ public sealed class CheckoutTests
         Assert.Equal(0, fixture.ReadInt32("SELECT COUNT(*) FROM StockMovements WHERE SaleId IS NOT NULL;"));
     }
 
+    [Fact]
+    public void SavedReceiptCanBeRetrievedWithOriginalLineAndPaymentDetails()
+    {
+        using var fixture = new StoreFixture();
+        var manager = fixture.Store.CreateInitialManager("Manager", "1234");
+        var product = Assert.Single(fixture.Store.SearchProducts("JB-STAT-001"));
+        var sale = fixture.Store.CompleteCashSale(new CashSaleRequest(
+            manager.UserId,
+            [new CheckoutLineRequest(product.ProductId, 2)],
+            SaleDiscountKes: 0,
+            CashTenderedKes: 150));
+
+        var receipt = fixture.Store.FindReceipt(sale.ReceiptNumber)
+            ?? throw new InvalidOperationException("The saved receipt was not found.");
+
+        Assert.Equal(sale.ReceiptNumber, receipt.ReceiptNumber);
+        Assert.Equal("Manager", receipt.CashierName);
+        Assert.Equal("Jamii Booksellers Limited", receipt.ShopName);
+        Assert.Equal("cash", receipt.PaymentMethod);
+        Assert.Equal(150, receipt.CashReceivedKes);
+        Assert.Equal(50, receipt.ChangeKes);
+        var line = Assert.Single(receipt.Lines);
+        Assert.Equal(product.Name, line.ProductName);
+        Assert.Equal(2, line.Quantity);
+        Assert.Equal(100, line.LineTotalKes);
+        Assert.Null(fixture.Store.FindReceipt("not-a-receipt"));
+    }
+
     private sealed class StoreFixture : IDisposable
     {
         private readonly string _directory = Path.Combine(

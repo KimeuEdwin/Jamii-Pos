@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JamiiPos.App")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cdbd56c36a828aa9859069a9c2487f8b5c4c8081")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ff5b0e8f09e115c7a8372ecdc94ad8548bbedd1c")]
 [assembly: System.Reflection.AssemblyProductAttribute("JamiiPos.App")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JamiiPos.App")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

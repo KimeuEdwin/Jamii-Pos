@@ -148,6 +148,100 @@ public sealed class PosStore
         return products;
     }
 
+    public ReceiptSnapshot? FindReceipt(string receiptNumber)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(receiptNumber);
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT s.SaleId, s.ReceiptNumber, s.OccurredUtc, u.DisplayName,
+                s.SubtotalKes, s.LineDiscountKes, s.SaleDiscountKes, s.TotalKes,
+                p.Method, p.AmountKes, p.ChangeKes
+            FROM Sales s
+            JOIN Users u ON u.UserId = s.UserId
+            JOIN Payments p ON p.SaleId = s.SaleId
+            WHERE s.ReceiptNumber = $receiptNumber AND s.DocumentType = 'sale'
+            ORDER BY p.rowid
+            LIMIT 1;
+            """;
+        command.Parameters.AddWithValue("$receiptNumber", receiptNumber.Trim());
+        using var reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            return null;
+        }
+
+        var saleId = Guid.Parse(reader.GetString(0));
+        var receipt = new ReceiptSnapshot(
+            saleId,
+            reader.GetString(1),
+            DateTimeOffset.Parse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.None),
+            reader.GetString(3),
+            string.Empty,
+            string.Empty,
+            string.Empty,
+            reader.GetInt64(4),
+            reader.GetInt64(5),
+            reader.GetInt64(6),
+            reader.GetInt64(7),
+            reader.GetString(8),
+            reader.GetInt64(9),
+            reader.GetInt64(10),
+            []);
+
+        reader.Close();
+        using (var settings = connection.CreateCommand())
+        {
+            settings.CommandText = """
+                SELECT
+                    COALESCE((SELECT Value FROM AppSettings WHERE Key = 'shop_name'), ''),
+                    COALESCE((SELECT Value FROM AppSettings WHERE Key = 'shop_address'), ''),
+                    COALESCE((SELECT Value FROM AppSettings WHERE Key = 'shop_phone'), '');
+                """;
+            using var settingReader = settings.ExecuteReader();
+            if (!settingReader.Read())
+            {
+                throw new InvalidDataException("Shop receipt settings could not be read.");
+            }
+
+            receipt = receipt with
+            {
+                ShopName = settingReader.GetString(0),
+                ShopAddress = settingReader.GetString(1),
+                ShopPhone = settingReader.GetString(2)
+            };
+        }
+
+        var lines = new List<ReceiptLineSnapshot>();
+        using (var saleLines = connection.CreateCommand())
+        {
+            saleLines.CommandText = """
+                SELECT ProductNameSnapshot, Quantity, UnitPriceKes, DiscountKes, LineTotalKes
+                FROM SaleLines
+                WHERE SaleId = $saleId
+                ORDER BY rowid;
+                """;
+            saleLines.Parameters.AddWithValue("$saleId", saleId.ToString("D"));
+            using var lineReader = saleLines.ExecuteReader();
+            while (lineReader.Read())
+            {
+                lines.Add(new ReceiptLineSnapshot(
+                    lineReader.GetString(0),
+                    lineReader.GetInt32(1),
+                    lineReader.GetInt64(2),
+                    lineReader.GetInt64(3),
+                    lineReader.GetInt64(4)));
+            }
+        }
+
+        if (lines.Count == 0)
+        {
+            throw new InvalidDataException($"Receipt {receiptNumber} has no saved sale lines.");
+        }
+
+        return receipt with { Lines = lines };
+    }
+
     public CompletedSale CompleteCashSale(CashSaleRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);

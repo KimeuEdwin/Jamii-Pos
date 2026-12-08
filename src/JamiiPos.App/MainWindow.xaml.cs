@@ -10,6 +10,8 @@ using System.Windows.Media;
 using JamiiPos.Domain.Calculations;
 using JamiiPos.Infrastructure.Checkout;
 using Microsoft.Data.Sqlite;
+using JamiiPos.App.Printing;
+using System.Printing;
 
 namespace JamiiPos.App;
 
@@ -257,6 +259,145 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() == true)
         {
             SetStatus("User account created.");
+        }
+    }
+
+    private void ReprintReceipt_Click(object sender, RoutedEventArgs e)
+    {
+        var receiptNumber = PromptReceiptNumber();
+        if (receiptNumber is null)
+        {
+            return;
+        }
+
+        PrintSavedReceipt(receiptNumber);
+    }
+
+    private void PrintSavedReceipt(string receiptNumber)
+    {
+        try
+        {
+            var receipt = App.Store.FindReceipt(receiptNumber);
+            if (receipt is null)
+            {
+                MessageBox.Show(
+                    this,
+                    $"No completed sale was found with receipt number '{receiptNumber}'.",
+                    "Receipt not found",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            PrintReceipt(receipt);
+        }
+        catch (SqliteException exception)
+        {
+            MessageBox.Show(
+                this,
+                $"Could not load the saved receipt: {exception.Message}",
+                "Receipt lookup failed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        catch (InvalidDataException exception)
+        {
+            MessageBox.Show(
+                this,
+                exception.Message,
+                "Receipt data problem",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
+    private string? PromptReceiptNumber()
+    {
+        var receiptBox = new TextBox { FontSize = 18, Padding = new Thickness(8) };
+        var dialog = CreateFormDialog("Reprint receipt", 420);
+        var content = new StackPanel();
+        AddField(content, "Receipt number", receiptBox);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 10, 0, 0)
+        };
+        buttons.Children.Add(new Button
+        {
+            Content = "Cancel",
+            Padding = new Thickness(14, 8, 14, 8),
+            Margin = new Thickness(0, 0, 8, 0),
+            IsCancel = true
+        });
+        var findButton = new Button
+        {
+            Content = "Find receipt",
+            Padding = new Thickness(14, 8, 14, 8),
+            Background = (Brush)FindResource("JamiiRed"),
+            Foreground = Brushes.White,
+            IsDefault = true
+        };
+        findButton.Click += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(receiptBox.Text))
+            {
+                receiptBox.Focus();
+                return;
+            }
+
+            dialog.DialogResult = true;
+        };
+        buttons.Children.Add(findButton);
+        content.Children.Add(buttons);
+        dialog.Content = new Border { Padding = new Thickness(24), Child = content };
+        return dialog.ShowDialog() == true ? receiptBox.Text.Trim() : null;
+    }
+
+    private void PrintReceipt(ReceiptSnapshot receipt)
+    {
+        try
+        {
+            if (ReceiptPrinter.Print(receipt))
+            {
+                SetStatus($"Receipt {receipt.ReceiptNumber} sent to the selected printer.");
+            }
+        }
+        catch (PrintQueueException exception)
+        {
+            MessageBox.Show(
+                this,
+                $"The printer could not print this receipt: {exception.Message}",
+                "Printing failed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        catch (PrintSystemException exception)
+        {
+            MessageBox.Show(
+                this,
+                $"The printer could not print this receipt: {exception.Message}",
+                "Printing failed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        catch (InvalidOperationException exception)
+        {
+            MessageBox.Show(
+                this,
+                exception.Message,
+                "Printing failed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        catch (ArgumentException exception)
+        {
+            MessageBox.Show(
+                this,
+                exception.Message,
+                "Printing failed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
     }
 
@@ -590,12 +731,17 @@ public partial class MainWindow : Window
 
             ClearSale();
             SetStatus($"Sale {completedSale.ReceiptNumber} completed. Change: {FormatKes(completedSale.ChangeKes)}.");
-            MessageBox.Show(
+            var printNow = MessageBox.Show(
                 this,
-                $"Sale completed\nReceipt: {completedSale.ReceiptNumber}\nTotal: {FormatKes(completedSale.TotalKes)}\nChange: {FormatKes(completedSale.ChangeKes)}",
+                $"Sale completed\nReceipt: {completedSale.ReceiptNumber}\nTotal: {FormatKes(completedSale.TotalKes)}\nChange: {FormatKes(completedSale.ChangeKes)}\n\nPrint this receipt now?",
                 "Sale complete",
-                MessageBoxButton.OK,
+                MessageBoxButton.YesNo,
                 MessageBoxImage.Information);
+            if (printNow == MessageBoxResult.Yes)
+            {
+                PrintSavedReceipt(completedSale.ReceiptNumber);
+            }
+
             SearchBox.Focus();
         }
         catch (InvalidOperationException exception)
