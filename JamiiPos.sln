@@ -1,0 +1,36 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JamiiPos.Domain", "src\JamiiPos.Domain\JamiiPos.Domain.csproj", "{59D05F36-36B7-4A15-8C44-C5D6A0E4E7D1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JamiiPos.Infrastructure", "src\JamiiPos.Infrastructure\JamiiPos.Infrastructure.csproj", "{E24AB6A9-5F6C-4D9A-9862-97C4E753A6E1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JamiiPos.App", "src\JamiiPos.App\JamiiPos.App.csproj", "{A7486E8D-35DF-4DB8-8AD8-BA75690D7D84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JamiiPos.Tests", "tests\JamiiPos.Tests\JamiiPos.Tests.csproj", "{F9B8BB0C-34EE-487D-B142-75FD26231955}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{59D05F36-36B7-4A15-8C44-C5D6A0E4E7D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59D05F36-36B7-4A15-8C44-C5D6A0E4E7D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59D05F36-36B7-4A15-8C44-C5D6A0E4E7D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59D05F36-36B7-4A15-8C44-C5D6A0E4E7D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E24AB6A9-5F6C-4D9A-9862-97C4E753A6E1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E24AB6A9-5F6C-4D9A-9862-97C4E753A6E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E24AB6A9-5F6C-4D9A-9862-97C4E753A6E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E24AB6A9-5F6C-4D9A-9862-97C4E753A6E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7486E8D-35DF-4DB8-8AD8-BA75690D7D84}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7486E8D-35DF-4DB8-8AD8-BA75690D7D84}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7486E8D-35DF-4DB8-8AD8-BA75690D7D84}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7486E8D-35DF-4DB8-8AD8-BA75690D7D84}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9B8BB0C-34EE-487D-B142-75FD26231955}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9B8BB0C-34EE-487D-B142-75FD26231955}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9B8BB0C-34EE-487D-B142-75FD26231955}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9B8BB0C-34EE-487D-B142-75FD26231955}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,31 @@
+ProductId,Name,Category,Barcode,PurchasePriceKes,SellingPriceKes,StockQuantity,ReorderLevel,TracksStock,SupplierName
+10000000-0000-4000-8000-000000000001,New International Version Bible,books,JB-BOOK-001,950,1250,12,3,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000002,King James Version Bible,books,JB-BOOK-002,800,1100,10,3,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000003,Good News Bible,books,JB-BOOK-003,650,850,8,2,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000004,New Testament Pocket Bible,books,JB-BOOK-004,300,450,15,4,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000005,Daily Devotional,books,JB-BOOK-005,400,600,7,2,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000006,Children's Bible Stories,books,JB-BOOK-006,500,750,6,2,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000007,Christian Hymns Collection,books,JB-BOOK-007,250,400,9,2,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000008,Prayer and Faith Guide,books,JB-BOOK-008,350,550,5,2,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000009,Inspirational Christian Living,books,JB-BOOK-009,600,900,4,2,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000010,Sunday School Activity Book,books,JB-BOOK-010,180,300,11,3,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000011,Large Print Bible,books,JB-BOOK-011,1100,1450,3,1,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000012,Christian Marriage Handbook,books,JB-BOOK-012,450,700,4,2,true,Jamii Wholesale
+10000000-0000-4000-8000-000000000013,A4 Exercise Book 96 Pages,stationery,JB-STAT-001,35,50,80,20,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000014,A5 Exercise Book 48 Pages,stationery,JB-STAT-002,18,30,100,25,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000015,Blue Ballpoint Pen,stationery,JB-STAT-003,8,15,120,30,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000016,Black Ballpoint Pen,stationery,JB-STAT-004,8,15,110,30,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000017,HB Pencil,stationery,JB-STAT-005,6,10,90,25,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000018,12 Inch Ruler,stationery,JB-STAT-006,15,25,35,10,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000019,50 Gram Glue Stick,stationery,JB-STAT-007,25,40,22,6,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000020,Coloured Pencil Set 12,stationery,JB-STAT-008,120,180,8,3,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000021,A4 Copy Paper Ream 80gsm,paper,JB-PAPER-001,520,650,25,8,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000022,A4 Copy Paper Ream 75gsm,paper,JB-PAPER-002,460,580,18,6,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000023,A3 Copy Paper Ream 80gsm,paper,JB-PAPER-003,950,1150,7,2,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000024,Manila Paper Sheet,paper,JB-PAPER-004,12,20,60,15,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000025,Card Paper Sheet,paper,JB-PAPER-005,20,35,40,10,true,East Africa Paper Suppliers
+10000000-0000-4000-8000-000000000026,Photocopy A4 Black and White,services,JB-SERVICE-001,0,5,0,0,false,
+10000000-0000-4000-8000-000000000027,Photocopy A4 Colour,services,JB-SERVICE-002,0,20,0,0,false,
+10000000-0000-4000-8000-000000000028,Photocopy A3 Black and White,services,JB-SERVICE-003,0,15,0,0,false,
+10000000-0000-4000-8000-000000000029,Document Printing Black and White,services,JB-SERVICE-004,0,10,0,0,false,
+10000000-0000-4000-8000-000000000030,Document Printing Colour,services,JB-SERVICE-005,0,30,0,0,false,
