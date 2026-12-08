@@ -64,6 +64,9 @@ public partial class MainWindow : Window
         AddUserButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        ProductsButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -260,6 +263,27 @@ public partial class MainWindow : Window
         {
             SetStatus("User account created.");
         }
+    }
+
+    private void Products_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can edit the product catalogue.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before editing products.");
+            return;
+        }
+
+        var catalogWindow = new ProductCatalogWindow { Owner = this };
+        catalogWindow.ShowDialog();
+        SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
+            ? null
+            : SearchProducts(SearchBox.Text);
     }
 
     private void ReprintReceipt_Click(object sender, RoutedEventArgs e)

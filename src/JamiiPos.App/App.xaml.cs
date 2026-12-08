@@ -8,12 +8,14 @@ public partial class App : Application
 {
     public static SqliteDatabase Database { get; private set; } = null!;
     public static PosStore Store { get; private set; } = null!;
+    public static ProductCatalogStore ProductCatalog { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         Database = SqliteDatabase.CreateDefault();
         Database.Initialize();
         Store = new PosStore(Database);
+        ProductCatalog = new ProductCatalogStore(Database);
         base.OnStartup(e);
     }
 }

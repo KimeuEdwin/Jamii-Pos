@@ -1,0 +1,81 @@
+<Window x:Class="JamiiPos.App.ProductCatalogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Product catalogue"
+        Width="1120"
+        Height="720"
+        MinWidth="900"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5FAFC">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <Button Content="Add product"
+                    DockPanel.Dock="Right"
+                    Click="AddProduct_Click"
+                    Padding="16,10"
+                    FontSize="17"
+                    FontWeight="SemiBold"
+                    Background="{StaticResource JamiiRed}"
+                    Foreground="White" />
+            <TextBox x:Name="SearchBox"
+                     FontSize="18"
+                     Padding="10"
+                     Margin="0,0,12,0"
+                     VerticalContentAlignment="Center"
+                     ToolTip="Search by product, barcode or supplier"
+                     TextChanged="SearchBox_TextChanged"
+                     KeyDown="SearchBox_KeyDown" />
+        </DockPanel>
+
+        <DataGrid x:Name="ProductsGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserReorderColumns="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  IsReadOnly="True"
+                  FontSize="15"
+                  RowHeight="40"
+                  GridLinesVisibility="Horizontal"
+                  BorderBrush="#D5E5EB"
+                  MouseDoubleClick="ProductsGrid_MouseDoubleClick">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Product" Binding="{Binding Name}" Width="2*" />
+                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="*" />
+                <DataGridTextColumn Header="Barcode / ISBN" Binding="{Binding Barcode}" Width="1.2*" />
+                <DataGridTextColumn Header="Buy (KES)"
+                                    Binding="{Binding PurchasePriceKes, StringFormat=N0}"
+                                    Width="*" />
+                <DataGridTextColumn Header="Sell (KES)"
+                                    Binding="{Binding SellingPriceKes, StringFormat=N0}"
+                                    Width="*" />
+                <DataGridTextColumn Header="Stock" Binding="{Binding StockQuantity}" Width="*" />
+                <DataGridTextColumn Header="Reorder" Binding="{Binding ReorderLevel}" Width="*" />
+                <DataGridTextColumn Header="Supplier" Binding="{Binding SupplierName}" Width="1.5*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <TextBlock x:Name="StatusText"
+                       DockPanel.Dock="Left"
+                       VerticalAlignment="Center"
+                       FontSize="14"
+                       Foreground="#46545B" />
+            <Button Content="Edit selected"
+                    DockPanel.Dock="Right"
+                    Click="EditProduct_Click"
+                    Padding="16,10"
+                    FontSize="17"
+                    FontWeight="SemiBold"
+                    Background="{StaticResource JamiiBlue}" />
+        </DockPanel>
+    </Grid>
+</Window>
