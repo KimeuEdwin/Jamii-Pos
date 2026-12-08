@@ -1,12 +1,750 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Globalization;
+using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using JamiiPos.Domain.Calculations;
+using JamiiPos.Infrastructure.Checkout;
+using Microsoft.Data.Sqlite;
 
 namespace JamiiPos.App;
 
 public partial class MainWindow : Window
 {
+    private readonly ObservableCollection<CartLineViewModel> _cartLines = [];
+    private PosUser? _currentUser;
+
     public MainWindow()
     {
         InitializeComponent();
-        ProductCountText.Text = $"{App.Database.GetProductCount()} sample products are ready in the local catalogue.";
+        DataContext = this;
+        CartLines = _cartLines;
+        _cartLines.CollectionChanged += CartLines_CollectionChanged;
+
+        if (App.Store.HasUsers())
+        {
+            ShowLogin();
+        }
+        else
+        {
+            ShowManagerSetup();
+        }
     }
+
+    public ObservableCollection<CartLineViewModel> CartLines { get; }
+
+    private void ShowManagerSetup()
+    {
+        SetupPanel.Visibility = Visibility.Visible;
+        LoginPanel.Visibility = Visibility.Collapsed;
+        TillPanel.Visibility = Visibility.Collapsed;
+        SessionBar.Visibility = Visibility.Collapsed;
+        SetupNameBox.Focus();
+    }
+
+    private void ShowLogin()
+    {
+        SetupPanel.Visibility = Visibility.Collapsed;
+        LoginPanel.Visibility = Visibility.Visible;
+        TillPanel.Visibility = Visibility.Collapsed;
+        SessionBar.Visibility = Visibility.Collapsed;
+        LoginNameBox.Focus();
+    }
+
+    private void EnterTill(PosUser user)
+    {
+        _currentUser = user;
+        CurrentUserText.Text = $"{user.DisplayName} ({RoleName(user.Role)})";
+        AddUserButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        SessionBar.Visibility = Visibility.Visible;
+        SetupPanel.Visibility = Visibility.Collapsed;
+        LoginPanel.Visibility = Visibility.Collapsed;
+        TillPanel.Visibility = Visibility.Visible;
+        SearchResultsList.ItemsSource = null;
+        SearchBox.Clear();
+        SearchBox.Focus();
+        UpdateTotals();
+        SetStatus("Ready for sale.");
+    }
+
+    private void CreateManager_Click(object sender, RoutedEventArgs e)
+    {
+        var name = SetupNameBox.Text.Trim();
+        var pin = SetupPinBox.Password;
+        if (pin != SetupConfirmPinBox.Password)
+        {
+            SetStatus("The PIN entries do not match.");
+            SetupConfirmPinBox.Clear();
+            SetupConfirmPinBox.Focus();
+            return;
+        }
+
+        try
+        {
+            var manager = App.Store.CreateInitialManager(name, pin);
+            SetupPinBox.Clear();
+            SetupConfirmPinBox.Clear();
+            EnterTill(manager);
+        }
+        catch (ArgumentException exception)
+        {
+            SetStatus(exception.Message);
+        }
+        catch (InvalidOperationException exception)
+        {
+            SetStatus(exception.Message);
+        }
+        catch (SqliteException exception)
+        {
+            SetStatus($"Could not save the manager account: {exception.Message}");
+        }
+    }
+
+    private void Login_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var user = App.Store.Authenticate(LoginNameBox.Text, LoginPinBox.Password);
+            if (user is null)
+            {
+                SetStatus("The name or PIN is incorrect.");
+                LoginPinBox.Clear();
+                LoginPinBox.Focus();
+                return;
+            }
+
+            LoginPinBox.Clear();
+            EnterTill(user);
+        }
+        catch (ArgumentException exception)
+        {
+            SetStatus(exception.Message);
+            LoginPinBox.Clear();
+        }
+        catch (SqliteException exception)
+        {
+            SetStatus($"Could not check the login: {exception.Message}");
+        }
+    }
+
+    private void LoginBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            Login_Click(sender, e);
+            e.Handled = true;
+        }
+    }
+
+    private void Logout_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cartLines.Count > 0
+            && MessageBox.Show(
+                this,
+                "The current sale has not been completed. Discard it and log out?",
+                "Confirm log out",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        ClearSale();
+        _currentUser = null;
+        ShowLogin();
+        SetStatus("Signed out.");
+    }
+
+    private void AddUser_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can add users.");
+            return;
+        }
+
+        var nameBox = new TextBox { FontSize = 18, Padding = new Thickness(8) };
+        var roleBox = new ComboBox
+        {
+            FontSize = 18,
+            Padding = new Thickness(8),
+            ItemsSource = Enum.GetValues<PosUserRole>(),
+            SelectedItem = PosUserRole.Cashier
+        };
+        var pinBox = new PasswordBox { FontSize = 18, Padding = new Thickness(8) };
+        var confirmPinBox = new PasswordBox { FontSize = 18, Padding = new Thickness(8) };
+        var dialog = CreateFormDialog("Add till user", 440);
+        var content = new StackPanel();
+        AddField(content, "Name", nameBox);
+        AddField(content, "Role", roleBox);
+        AddField(content, "PIN (4–8 digits)", pinBox);
+        AddField(content, "Confirm PIN", confirmPinBox);
+        var errorText = new TextBlock
+        {
+            Foreground = Brushes.Firebrick,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 6, 0, 8)
+        };
+        content.Children.Add(errorText);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 8, 0, 0)
+        };
+        var cancelButton = new Button
+        {
+            Content = "Cancel",
+            Padding = new Thickness(14, 8, 14, 8),
+            Margin = new Thickness(0, 0, 8, 0),
+            IsCancel = true
+        };
+        var saveButton = new Button
+        {
+            Content = "Create user",
+            Padding = new Thickness(14, 8, 14, 8),
+            Background = (Brush)FindResource("JamiiRed"),
+            Foreground = Brushes.White,
+            IsDefault = true
+        };
+        saveButton.Click += (_, _) =>
+        {
+            if (pinBox.Password != confirmPinBox.Password)
+            {
+                errorText.Text = "The PIN entries do not match.";
+                confirmPinBox.Clear();
+                confirmPinBox.Focus();
+                return;
+            }
+
+            try
+            {
+                App.Store.CreateUser(
+                    _currentUser!.UserId,
+                    nameBox.Text,
+                    pinBox.Password,
+                    (PosUserRole)roleBox.SelectedItem!);
+                dialog.DialogResult = true;
+            }
+            catch (ArgumentException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (InvalidOperationException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (SqliteException exception)
+            {
+                errorText.Text = $"Could not save the user: {exception.Message}";
+            }
+        };
+        buttons.Children.Add(cancelButton);
+        buttons.Children.Add(saveButton);
+        content.Children.Add(buttons);
+        dialog.Content = new Border { Padding = new Thickness(24), Child = content };
+
+        if (dialog.ShowDialog() == true)
+        {
+            SetStatus("User account created.");
+        }
+    }
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (TillPanel.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        var query = SearchBox.Text.Trim();
+        SearchResultsList.ItemsSource = string.IsNullOrEmpty(query)
+            ? null
+            : SearchProducts(query);
+        if (SearchResultsList.Items.Count > 0 && SearchResultsList.SelectedIndex < 0)
+        {
+            SearchResultsList.SelectedIndex = 0;
+        }
+    }
+
+    private void SearchBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || string.IsNullOrWhiteSpace(SearchBox.Text))
+        {
+            return;
+        }
+
+        var query = SearchBox.Text.Trim();
+        var products = SearchProducts(query);
+        var exactBarcode = products.FirstOrDefault(product =>
+            string.Equals(product.Barcode, query, StringComparison.OrdinalIgnoreCase));
+        if (exactBarcode is not null)
+        {
+            AddProduct(exactBarcode);
+            SearchBox.Clear();
+            e.Handled = true;
+            return;
+        }
+
+        SearchResultsList.ItemsSource = products;
+        if (products.Count > 0)
+        {
+            SearchResultsList.SelectedIndex = 0;
+        }
+
+        e.Handled = true;
+    }
+
+    private void Search_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(SearchBox.Text))
+        {
+            return;
+        }
+
+        SearchResultsList.ItemsSource = SearchProducts(SearchBox.Text.Trim());
+        if (SearchResultsList.Items.Count > 0)
+        {
+            SearchResultsList.SelectedIndex = 0;
+        }
+    }
+
+    private void AddSelectedProduct_Click(object sender, RoutedEventArgs e)
+    {
+        if (SearchResultsList.SelectedItem is ProductLookupResult product)
+        {
+            AddProduct(product);
+        }
+        else
+        {
+            SetStatus("Select a product from the search results first.");
+        }
+    }
+
+    private IReadOnlyList<ProductLookupResult> SearchProducts(string query)
+    {
+        try
+        {
+            return App.Store.SearchProducts(query);
+        }
+        catch (SqliteException exception)
+        {
+            SetStatus($"Product search failed: {exception.Message}");
+            return [];
+        }
+    }
+
+    private void AddProduct(ProductLookupResult product)
+    {
+        var existingLine = _cartLines.FirstOrDefault(line => line.Product.ProductId == product.ProductId);
+        if (existingLine is not null)
+        {
+            if (product.TracksStock && existingLine.Quantity >= product.StockQuantity)
+            {
+                SetStatus($"Only {product.StockQuantity} {product.Name} currently in stock.");
+                return;
+            }
+
+            existingLine.Quantity++;
+            SetStatus($"Added another {product.Name}.");
+            return;
+        }
+
+        if (product.TracksStock && product.StockQuantity == 0)
+        {
+            SetStatus($"{product.Name} is out of stock.");
+            return;
+        }
+
+        var line = new CartLineViewModel(product);
+        _cartLines.Add(line);
+        SetStatus($"Added {product.Name}.");
+    }
+
+    private void IncreaseQuantity_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: CartLineViewModel line })
+        {
+            if (line.Product.TracksStock && line.Quantity >= line.Product.StockQuantity)
+            {
+                SetStatus($"Only {line.Product.StockQuantity} {line.Name} currently in stock.");
+                return;
+            }
+
+            line.Quantity++;
+        }
+    }
+
+    private void DecreaseQuantity_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: CartLineViewModel line } && line.Quantity > 1)
+        {
+            line.Quantity--;
+        }
+    }
+
+    private void RemoveLine_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: CartLineViewModel line })
+        {
+            _cartLines.Remove(line);
+            SetStatus($"Removed {line.Name} from this sale.");
+        }
+    }
+
+    private void CartLines_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (CartLineViewModel line in e.OldItems)
+            {
+                line.PropertyChanged -= CartLine_PropertyChanged;
+            }
+        }
+
+        if (e.NewItems is not null)
+        {
+            foreach (CartLineViewModel line in e.NewItems)
+            {
+                line.PropertyChanged += CartLine_PropertyChanged;
+            }
+        }
+
+        UpdateTotals();
+    }
+
+    private void CartLine_PropertyChanged(object? sender, PropertyChangedEventArgs e) => UpdateTotals();
+
+    private void SaleDiscountBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateTotals();
+
+    private void CashTenderedBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateTotals();
+
+    private void UpdateTotals()
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        if (_cartLines.Count == 0)
+        {
+            SubtotalText.Text = FormatKes(0);
+            LineDiscountTotalText.Text = FormatKes(0);
+            TotalText.Text = FormatKes(0);
+            ChangeText.Text = FormatKes(0);
+            ValidationText.Text = string.Empty;
+            CompleteSaleButton.IsEnabled = false;
+            return;
+        }
+
+        try
+        {
+            var lineInputs = new List<SaleLineInput>(_cartLines.Count);
+            long lineDiscountTotal = 0;
+            foreach (var line in _cartLines)
+            {
+                if (!line.TryGetDiscount(out var lineDiscount))
+                {
+                    throw new ArgumentException($"Enter a whole-shilling discount for {line.Name}.");
+                }
+
+                lineInputs.Add(new SaleLineInput(line.Quantity, line.UnitPriceKes, lineDiscount));
+                lineDiscountTotal = checked(lineDiscountTotal + lineDiscount);
+            }
+
+            if (!long.TryParse(
+                    SaleDiscountBox.Text,
+                    NumberStyles.None,
+                    CultureInfo.InvariantCulture,
+                    out var saleDiscount))
+            {
+                throw new ArgumentException("Enter the sale discount as a whole number of shillings.");
+            }
+
+            var totals = SaleCalculator.Calculate(lineInputs, saleDiscount);
+            SubtotalText.Text = FormatKes(totals.SubtotalKes);
+            LineDiscountTotalText.Text = FormatKes(lineDiscountTotal);
+            TotalText.Text = FormatKes(totals.TotalKes);
+            ValidationText.Text = string.Empty;
+
+            if (long.TryParse(
+                    CashTenderedBox.Text,
+                    NumberStyles.None,
+                    CultureInfo.InvariantCulture,
+                    out var cashTendered)
+                && cashTendered >= 0)
+            {
+                var change = cashTendered - totals.TotalKes;
+                ChangeText.Text = change >= 0
+                    ? FormatKes(change)
+                    : $"Short by {FormatKes(-change)}";
+                CompleteSaleButton.IsEnabled = totals.TotalKes > 0 && change >= 0;
+            }
+            else
+            {
+                ChangeText.Text = FormatKes(0);
+                CompleteSaleButton.IsEnabled = false;
+            }
+        }
+        catch (ArgumentException exception)
+        {
+            ValidationText.Text = exception.Message;
+            CompleteSaleButton.IsEnabled = false;
+        }
+        catch (OverflowException)
+        {
+            ValidationText.Text = "The sale amount is too large.";
+            CompleteSaleButton.IsEnabled = false;
+        }
+    }
+
+    private void CompleteSale_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser is null)
+        {
+            SetStatus("Sign in before completing a sale.");
+            return;
+        }
+
+        if (!long.TryParse(
+                CashTenderedBox.Text,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var cashTendered))
+        {
+            ValidationText.Text = "Enter the cash received as a whole number of shillings.";
+            return;
+        }
+
+        if (!long.TryParse(
+                SaleDiscountBox.Text,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var saleDiscount))
+        {
+            ValidationText.Text = "Enter the sale discount as a whole number of shillings.";
+            return;
+        }
+
+        var lines = new List<CheckoutLineRequest>(_cartLines.Count);
+        foreach (var line in _cartLines)
+        {
+            if (!line.TryGetDiscount(out var lineDiscount))
+            {
+                ValidationText.Text = $"Enter a whole-shilling discount for {line.Name}.";
+                return;
+            }
+
+            lines.Add(new CheckoutLineRequest(line.Product.ProductId, line.Quantity, lineDiscount));
+        }
+
+        PosUser? managerApprover = null;
+        string? managerPin = null;
+        long discountThreshold;
+        try
+        {
+            discountThreshold = App.Store.GetManagerDiscountThresholdKes();
+        }
+        catch (InvalidDataException exception)
+        {
+            ValidationText.Text = exception.Message;
+            return;
+        }
+        catch (SqliteException exception)
+        {
+            ValidationText.Text = $"Could not read the discount setting: {exception.Message}";
+            return;
+        }
+
+        var totalDiscount = lines.Aggregate(
+            saleDiscount,
+            (total, line) => checked(total + line.DiscountKes));
+        if (totalDiscount > discountThreshold)
+        {
+            if (!TryPromptManager(out managerApprover, out managerPin))
+            {
+                SetStatus("Manager approval was cancelled.");
+                return;
+            }
+        }
+
+        try
+        {
+            var completedSale = App.Store.CompleteCashSale(new CashSaleRequest(
+                _currentUser.UserId,
+                lines,
+                saleDiscount,
+                cashTendered,
+                managerApprover?.UserId,
+                managerPin));
+
+            ClearSale();
+            SetStatus($"Sale {completedSale.ReceiptNumber} completed. Change: {FormatKes(completedSale.ChangeKes)}.");
+            MessageBox.Show(
+                this,
+                $"Sale completed\nReceipt: {completedSale.ReceiptNumber}\nTotal: {FormatKes(completedSale.TotalKes)}\nChange: {FormatKes(completedSale.ChangeKes)}",
+                "Sale complete",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            SearchBox.Focus();
+        }
+        catch (InvalidOperationException exception)
+        {
+            ValidationText.Text = exception.Message;
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            ValidationText.Text = exception.Message;
+        }
+        catch (ArgumentException exception)
+        {
+            ValidationText.Text = exception.Message;
+        }
+        catch (InvalidDataException exception)
+        {
+            ValidationText.Text = exception.Message;
+        }
+        catch (OverflowException)
+        {
+            ValidationText.Text = "The sale amount is too large.";
+        }
+        catch (SqliteException exception)
+        {
+            ValidationText.Text = $"The sale could not be saved: {exception.Message}";
+        }
+    }
+
+    private bool TryPromptManager(out PosUser? manager, out string? pin)
+    {
+        var nameBox = new TextBox { FontSize = 18, Padding = new Thickness(8) };
+        var pinBox = new PasswordBox { FontSize = 18, Padding = new Thickness(8) };
+        var dialog = CreateFormDialog("Manager approval required", 420);
+        var content = new StackPanel();
+        AddField(content, "Manager name", nameBox);
+        AddField(content, "Manager PIN", pinBox);
+        var errorText = new TextBlock
+        {
+            Foreground = Brushes.Firebrick,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 6, 0, 8)
+        };
+        content.Children.Add(errorText);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        buttons.Children.Add(new Button
+        {
+            Content = "Cancel",
+            Padding = new Thickness(14, 8, 14, 8),
+            Margin = new Thickness(0, 0, 8, 0),
+            IsCancel = true
+        });
+        var approveButton = new Button
+        {
+            Content = "Approve",
+            Padding = new Thickness(14, 8, 14, 8),
+            Background = (Brush)FindResource("JamiiRed"),
+            Foreground = Brushes.White,
+            IsDefault = true
+        };
+        PosUser? approvedManager = null;
+        string? approvedPin = null;
+        approveButton.Click += (_, _) =>
+        {
+            try
+            {
+                var user = App.Store.Authenticate(nameBox.Text, pinBox.Password);
+                if (user?.Role != PosUserRole.Manager)
+                {
+                    errorText.Text = "The name or PIN is not an active manager account.";
+                    pinBox.Clear();
+                    pinBox.Focus();
+                    return;
+                }
+
+                approvedManager = user;
+                approvedPin = pinBox.Password;
+                dialog.DialogResult = true;
+            }
+            catch (ArgumentException exception)
+            {
+                errorText.Text = exception.Message;
+                pinBox.Clear();
+            }
+            catch (SqliteException exception)
+            {
+                errorText.Text = $"Could not check the manager account: {exception.Message}";
+            }
+        };
+        buttons.Children.Add(approveButton);
+        content.Children.Add(buttons);
+        dialog.Content = new Border { Padding = new Thickness(24), Child = content };
+
+        var accepted = dialog.ShowDialog() == true;
+        manager = accepted ? approvedManager : null;
+        pin = accepted ? approvedPin : null;
+        return accepted && manager is not null && pin is not null;
+    }
+
+    private void ClearSale()
+    {
+        _cartLines.Clear();
+        SaleDiscountBox.Text = "0";
+        CashTenderedBox.Clear();
+        SearchBox.Clear();
+        SearchResultsList.ItemsSource = null;
+        UpdateTotals();
+    }
+
+    private Window CreateFormDialog(string title, double width) => new()
+    {
+        Owner = this,
+        Title = title,
+        Width = width,
+        SizeToContent = SizeToContent.Height,
+        MinHeight = 250,
+        ResizeMode = ResizeMode.NoResize,
+        WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        Background = Brushes.White,
+        Content = new Border
+        {
+            Padding = new Thickness(24),
+            Child = new StackPanel()
+        }
+    };
+
+    private static void AddField(Panel panel, string label, Control field)
+    {
+        panel.Children.Add(new TextBlock
+        {
+            Text = label,
+            FontSize = 15,
+            Margin = new Thickness(0, 8, 0, 4)
+        });
+        panel.Children.Add(field);
+    }
+
+    private static string FormatKes(long amountKes) =>
+        $"KES {amountKes.ToString("N0", CultureInfo.InvariantCulture)}";
+
+    private static string RoleName(PosUserRole role) => role switch
+    {
+        PosUserRole.Cashier => "Cashier",
+        PosUserRole.Manager => "Manager",
+        _ => "User"
+    };
+
+    private void SetStatus(string message) => StatusText.Text = message;
 }

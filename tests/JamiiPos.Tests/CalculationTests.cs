@@ -1,4 +1,5 @@
 using JamiiPos.Domain.Calculations;
+using Xunit;
 
 namespace JamiiPos.Tests;
 

@@ -4,14 +4,15 @@ An offline-first Windows till for Jamii Booksellers Limited. The app is being bu
 
 ## Current step
 
-The foundation includes:
+The first checkout flow now includes:
 
-- A Windows WPF application shell.
-- A local SQLite database with a versioned initial migration.
-- A starter catalogue of 30 example products and opening stock movements.
-- Integer-KES sale, stock, and cash-drawer calculation rules with automated tests.
+- First-run setup for a manager PIN, plus PIN login and manager-created cashier/manager accounts.
+- Product search by name or barcode/ISBN; scanning a matching barcode adds it to the cart.
+- Cart quantity controls, line and sale discounts, and manager PIN approval when the discount exceeds the configured threshold.
+- Cash tender/change calculation and transactional saving of the sale, payment, and tracked-stock deductions.
+- A 30-product sample catalogue, a local SQLite database, and calculation/checkout tests.
 
-The sales screen, logins, receipt printing, stock workflows, reports, importing, backups, and restore are not implemented yet.
+The screen confirms a sale on screen, but thermal receipt printing and reprint are not implemented yet. Quick-pick product buttons, stock receiving/adjustments, reports and day close, spreadsheet import, automatic backups, and restore are also still to come. Use sample data for testing only; this build is not ready for live sales.
 
 ## Requirements
 
@@ -20,7 +21,7 @@ The sales screen, logins, receipt printing, stock workflows, reports, importing,
 
 ## Run and test
 
-From this folder in PowerShell or Command Prompt:
+On Windows 10 or 11, open PowerShell in this folder and run:
 
 ```text
 dotnet test JamiiPos.sln
@@ -28,6 +29,17 @@ dotnet run --project src/JamiiPos.App/JamiiPos.App.csproj
 ```
 
 On first launch the app creates the local database under `%LOCALAPPDATA%\JamiiBooksellers\JamiiPos.db`, applies any pending migrations, and loads the sample catalogue if it is empty. The sample catalogue is for testing only; replace it with the shop's real product list before live sales.
+
+## Try a sample checkout on Windows
+
+1. Launch the app. On first run, create the manager account with a test PIN.
+2. Select **Add user** to create a cashier account, then log out and sign in as that cashier.
+3. Search for `JB-STAT-001` or scan/type that barcode and press Enter, then press the cart's **+** button once to make the quantity two.
+4. Enter `200` as cash received. The total should be KES 100 and change KES 100. Complete the sale.
+5. Search for the barcode again; stock should now be 78, down from the sample opening quantity of 80.
+6. To test manager approval, add a product worth more than KES 500, enter a discount over KES 500, and complete the sale with a manager PIN.
+
+The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 
 ## Database notes
 

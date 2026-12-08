@@ -2,10 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Jamii Booksellers POS"
-        Width="1000"
-        Height="650"
-        MinWidth="800"
-        MinHeight="500"
+        Width="1280"
+        Height="820"
+        MinWidth="1000"
+        MinHeight="650"
         Background="#F5FAFC"
         WindowStartupLocation="CenterScreen">
     <Grid>
@@ -14,47 +14,414 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="{StaticResource JamiiRed}" Padding="24,18">
-            <StackPanel>
-                <TextBlock Text="JAMII BOOKSELLERS LIMITED"
-                           Foreground="White"
-                           FontSize="26"
-                           FontWeight="Bold" />
-                <TextBlock Text="POS foundation"
-                           Foreground="White"
-                           FontSize="16"
-                           Margin="0,4,0,0" />
-            </StackPanel>
+
+        <Border Grid.Row="0" Background="{StaticResource JamiiRed}" Padding="22,14">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="JAMII BOOKSELLERS LIMITED"
+                               Foreground="White"
+                               FontSize="24"
+                               FontWeight="Bold" />
+                    <TextBlock Text="Machakos · Offline point of sale"
+                               Foreground="White"
+                               FontSize="14"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+                <StackPanel x:Name="SessionBar"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed">
+                    <TextBlock x:Name="CurrentUserText"
+                               Foreground="White"
+                               FontSize="16"
+                               VerticalAlignment="Center"
+                               Margin="0,0,16,0" />
+                    <Button Content="Add user"
+                            Click="AddUser_Click"
+                            Margin="0,0,8,0"
+                            Padding="16,9"
+                            FontSize="15"
+                            Visibility="Collapsed"
+                            x:Name="AddUserButton" />
+                    <Button Content="Log out"
+                            Click="Logout_Click"
+                            Padding="16,9"
+                            FontSize="15" />
+                </StackPanel>
+            </DockPanel>
         </Border>
-        <Border Grid.Row="1"
-                Background="White"
-                BorderBrush="#D5E5EB"
-                BorderThickness="1"
-                CornerRadius="8"
-                Margin="32"
-                Padding="32">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Your offline till is being built step by step."
-                           FontSize="28"
-                           FontWeight="SemiBold"
-                           Foreground="#202A30"
-                           TextWrapping="Wrap" />
-                <TextBlock x:Name="ProductCountText"
-                           FontSize="20"
-                           Foreground="#334650"
-                           Margin="0,18,0,0" />
-                <TextBlock Text="This foundation is not yet a working sales screen. The next step adds cashier login, product search, the sale cart and cash payment."
-                           FontSize="17"
-                           Foreground="#334650"
-                           TextWrapping="Wrap"
-                           Margin="0,14,0,0" />
-            </StackPanel>
-        </Border>
-        <TextBlock Grid.Row="2"
-                   Text="Offline local database · Amounts stored as whole KES"
+
+        <Grid Grid.Row="1" Margin="24">
+            <Border x:Name="SetupPanel"
+                    Width="560"
+                    Padding="32"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="White"
+                    BorderBrush="#D5E5EB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Set up your manager account"
+                               FontSize="27"
+                               FontWeight="Bold"
+                               Foreground="#202A30"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="This one-time setup creates the first manager login on this till."
+                               FontSize="16"
+                               Margin="0,10,0,22"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="Manager name" FontSize="16" />
+                    <TextBox x:Name="SetupNameBox"
+                             FontSize="20"
+                             Padding="10"
+                             Margin="0,5,0,14" />
+                    <TextBlock Text="Choose a PIN (4–8 digits)" FontSize="16" />
+                    <PasswordBox x:Name="SetupPinBox"
+                                 FontSize="20"
+                                 Padding="10"
+                                 Margin="0,5,0,14" />
+                    <TextBlock Text="Confirm PIN" FontSize="16" />
+                    <PasswordBox x:Name="SetupConfirmPinBox"
+                                 FontSize="20"
+                                 Padding="10"
+                                 Margin="0,5,0,18" />
+                    <Button Content="Create manager account"
+                            Click="CreateManager_Click"
+                            Background="{StaticResource JamiiRed}"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            FontSize="19"
+                            Padding="16,13" />
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="LoginPanel"
+                    Width="500"
+                    Padding="32"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="White"
+                    BorderBrush="#D5E5EB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Cashier login"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="#202A30" />
+                    <TextBlock Text="Sign in with your till name and PIN."
+                               FontSize="16"
+                               Margin="0,8,0,22" />
+                    <TextBlock Text="Name" FontSize="16" />
+                    <TextBox x:Name="LoginNameBox"
+                             FontSize="20"
+                             Padding="10"
+                             Margin="0,5,0,14"
+                             KeyDown="LoginBox_KeyDown" />
+                    <TextBlock Text="PIN" FontSize="16" />
+                    <PasswordBox x:Name="LoginPinBox"
+                                 FontSize="20"
+                                 Padding="10"
+                                 Margin="0,5,0,18"
+                                 KeyDown="LoginBox_KeyDown" />
+                    <Button Content="Sign in"
+                            Click="Login_Click"
+                            Background="{StaticResource JamiiRed}"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            FontSize="19"
+                            Padding="16,13" />
+                </StackPanel>
+            </Border>
+
+            <Grid x:Name="TillPanel" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*" />
+                    <ColumnDefinition Width="1.3*" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0" Margin="0,0,12,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                        <TextBlock Text="Find product or scan barcode"
+                                   FontSize="21"
+                                   FontWeight="SemiBold" />
+                        <DockPanel Margin="0,8,0,0">
+                            <Button Content="Search"
+                                    DockPanel.Dock="Right"
+                                    Click="Search_Click"
+                                    Padding="18,9"
+                                    FontSize="16"
+                                    Margin="8,0,0,0" />
+                            <TextBox x:Name="SearchBox"
+                                     FontSize="20"
+                                     Padding="10"
+                                     VerticalContentAlignment="Center"
+                                     TextChanged="SearchBox_TextChanged"
+                                     KeyDown="SearchBox_KeyDown" />
+                        </DockPanel>
+                    </StackPanel>
+                    <ListBox x:Name="SearchResultsList"
+                             Grid.Row="1"
+                             SelectionMode="Single"
+                             FontSize="17"
+                             BorderBrush="#D5E5EB"
+                             BorderThickness="1">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Category}"
+                                                   FontSize="13"
+                                                   Foreground="#52636B" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1"
+                                                HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding SellingPriceKes, StringFormat='KES {0:N0}'}"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Right" />
+                                        <TextBlock FontSize="13"
+                                                   HorizontalAlignment="Right">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text"
+                                                            Value="{Binding StockQuantity, StringFormat='Stock: {0}'}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding TracksStock}" Value="False">
+                                                            <Setter Property="Text" Value="Service · no stock tracking" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Button Grid.Row="2"
+                            Content="Add selected product"
+                            Click="AddSelectedProduct_Click"
+                            Background="{StaticResource JamiiBlue}"
+                            Foreground="#202A30"
+                            FontSize="18"
+                            FontWeight="SemiBold"
+                            Padding="14,12"
+                            Margin="0,12,0,0" />
+                </Grid>
+
+                <Grid Grid.Column="1" Margin="12,0,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0"
+                               Text="Current sale"
+                               FontSize="21"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,12" />
+                    <DataGrid x:Name="CartGrid"
+                              Grid.Row="1"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserReorderColumns="False"
+                              CanUserResizeRows="False"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              RowHeight="48"
+                              FontSize="15"
+                              BorderBrush="#D5E5EB"
+                              ItemsSource="{Binding CartLines}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Item"
+                                                Binding="{Binding Name}"
+                                                IsReadOnly="True"
+                                                Width="*" />
+                            <DataGridTextColumn Header="Price"
+                                                Binding="{Binding UnitPriceText}"
+                                                IsReadOnly="True"
+                                                Width="95" />
+                            <DataGridTemplateColumn Header="Qty" Width="105">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Center">
+                                            <Button Content="-"
+                                                    Tag="{Binding}"
+                                                    Click="DecreaseQuantity_Click"
+                                                    Padding="8,2" />
+                                            <TextBlock Text="{Binding Quantity}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="8,0" />
+                                            <Button Content="+"
+                                                    Tag="{Binding}"
+                                                    Click="IncreaseQuantity_Click"
+                                                    Padding="8,2" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Line discount" Width="115">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding DiscountText, UpdateSourceTrigger=PropertyChanged}"
+                                                 HorizontalContentAlignment="Right"
+                                                 VerticalContentAlignment="Center"
+                                                 Padding="5"
+                                                 ToolTip="Discount in whole KES" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Total"
+                                                Binding="{Binding LineTotalText}"
+                                                IsReadOnly="True"
+                                                Width="100" />
+                            <DataGridTemplateColumn Header="" Width="54">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Remove"
+                                                Tag="{Binding}"
+                                                Click="RemoveLine_Click"
+                                                Padding="4,3"
+                                                ToolTip="Remove this item" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Row="2"
+                            Background="White"
+                            BorderBrush="#D5E5EB"
+                            BorderThickness="1"
+                            Padding="16"
+                            Margin="0,12,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Subtotal" FontSize="16" />
+                            <TextBlock x:Name="SubtotalText"
+                                       Grid.Column="1"
+                                       Text="KES 0"
+                                       FontSize="16"
+                                       HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="1"
+                                       Text="Line discounts"
+                                       FontSize="15"
+                                       Margin="0,6,0,0" />
+                            <TextBlock x:Name="LineDiscountTotalText"
+                                       Grid.Row="1"
+                                       Grid.Column="1"
+                                       Text="KES 0"
+                                       FontSize="15"
+                                       Margin="0,6,0,0"
+                                       HorizontalAlignment="Right" />
+                            <StackPanel Grid.Row="2"
+                                        Orientation="Horizontal"
+                                        Margin="0,8,0,0">
+                                <TextBlock Text="Sale discount (KES)"
+                                           FontSize="15"
+                                           VerticalAlignment="Center" />
+                                <TextBox x:Name="SaleDiscountBox"
+                                         Width="110"
+                                         Margin="10,0,0,0"
+                                         Padding="6"
+                                         HorizontalContentAlignment="Right"
+                                         Text="0"
+                                         TextChanged="SaleDiscountBox_TextChanged" />
+                            </StackPanel>
+                            <TextBlock x:Name="TotalText"
+                                       Grid.Row="3"
+                                       Text="KES 0"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource JamiiRed}"
+                                       Margin="0,8,0,0" />
+                            <TextBlock Grid.Row="4"
+                                       Text="Cash received (KES)"
+                                       FontSize="16"
+                                       VerticalAlignment="Center"
+                                       Margin="0,10,0,0" />
+                            <TextBox x:Name="CashTenderedBox"
+                                     Grid.Row="4"
+                                     Grid.Column="1"
+                                     Width="180"
+                                     FontSize="21"
+                                     Padding="7"
+                                     HorizontalContentAlignment="Right"
+                                     Margin="0,8,0,0"
+                                     TextChanged="CashTenderedBox_TextChanged" />
+                            <TextBlock Grid.Row="5"
+                                       Text="Change"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Margin="0,12,0,0" />
+                            <TextBlock x:Name="ChangeText"
+                                       Grid.Row="5"
+                                       Grid.Column="1"
+                                       Text="KES 0"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Margin="0,10,0,0"
+                                       HorizontalAlignment="Right" />
+                            <TextBlock x:Name="ValidationText"
+                                       Grid.Row="6"
+                                       Grid.ColumnSpan="2"
+                                       Foreground="{StaticResource JamiiRed}"
+                                       FontSize="14"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0" />
+                            <Button x:Name="CompleteSaleButton"
+                                    Grid.Row="7"
+                                    Grid.ColumnSpan="2"
+                                    Content="Complete cash sale"
+                                    Click="CompleteSale_Click"
+                                    IsEnabled="False"
+                                    Background="{StaticResource JamiiRed}"
+                                    Foreground="White"
+                                    FontSize="21"
+                                    FontWeight="Bold"
+                                    Padding="14,13"
+                                    Margin="0,12,0,0" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="2"
+                   Text="Offline till · Amounts in whole Kenyan shillings"
                    FontSize="14"
                    Foreground="#46545B"
                    HorizontalAlignment="Center"
-                   Margin="0,0,0,18" />
+                   Margin="0,0,0,14" />
     </Grid>
 </Window>
