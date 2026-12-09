@@ -1,0 +1,86 @@
+<Window x:Class="JamiiPos.App.ProductImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import products"
+        Width="1180"
+        Height="760"
+        MinWidth="980"
+        MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5FAFC">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                <Button Content="Download template"
+                        Click="DownloadTemplate_Click"
+                        Padding="14,9"
+                        Margin="0,0,8,0"
+                        FontSize="15" />
+                <Button Content="Choose CSV or Excel"
+                        Click="ChooseFile_Click"
+                        Padding="14,9"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Background="{StaticResource JamiiRed}"
+                        Foreground="White" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Spreadsheet product import"
+                           FontSize="23"
+                           FontWeight="Bold" />
+                <TextBlock x:Name="FileText"
+                           Text="Choose a CSV or Excel .xlsx file."
+                           FontSize="14"
+                           Foreground="#46545B"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid x:Name="PreviewGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserReorderColumns="False"
+                  IsReadOnly="True"
+                  RowHeight="38"
+                  GridLinesVisibility="Horizontal"
+                  BorderBrush="#D5E5EB">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Row" Binding="{Binding RowNumber}" Width="60" />
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" />
+                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="*" />
+                <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" Width="1.2*" />
+                <DataGridTextColumn Header="Buy" Binding="{Binding PurchasePriceKes}" Width="*" />
+                <DataGridTextColumn Header="Sell" Binding="{Binding SellingPriceKes}" Width="*" />
+                <DataGridTextColumn Header="Stock" Binding="{Binding StockQuantity}" Width="*" />
+                <DataGridTextColumn Header="Tracked" Binding="{Binding TracksStock}" Width="*" />
+                <DataGridTextColumn Header="Validation" Binding="{Binding Error}" Width="2*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock x:Name="StatusText"
+                       DockPanel.Dock="Left"
+                       FontSize="14"
+                       Foreground="#46545B"
+                       VerticalAlignment="Center" />
+            <Button x:Name="ImportButton"
+                    DockPanel.Dock="Right"
+                    Content="Import valid rows"
+                    Click="Import_Click"
+                    IsEnabled="False"
+                    Padding="16,10"
+                    FontSize="17"
+                    FontWeight="Bold"
+                    Background="{StaticResource JamiiRed}"
+                    Foreground="White" />
+        </DockPanel>
+    </Grid>
+</Window>

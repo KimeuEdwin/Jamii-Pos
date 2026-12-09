@@ -76,6 +76,9 @@ public partial class MainWindow : Window
         DailyReportButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        ImportButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -350,6 +353,23 @@ public partial class MainWindow : Window
         }
 
         new DailyReportWindow(_currentUser) { Owner = this }.ShowDialog();
+    }
+
+    private void ImportProducts_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can import products.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before importing products.");
+            return;
+        }
+
+        new ProductImportWindow(_currentUser) { Owner = this }.ShowDialog();
     }
 
     private void ReprintReceipt_Click(object sender, RoutedEventArgs e)

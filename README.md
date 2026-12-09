@@ -11,13 +11,14 @@ The first checkout flow now includes:
 - A manager-only supplier stock receipt screen. It records supplier, optional invoice/delivery reference, quantity and unit cost; stock and the receipt history entry save together, and the product's current buying price updates to the received unit cost.
 - A manager-only stock-control screen showing products at or below reorder level, plus adjustments for damaged/lost goods, stock-count corrections, and other reasoned changes.
 - A manager-only daily report and end-of-day cash close showing gross/net sales, sale count, category totals, top-selling items, opening float, expected cash, counted cash and the difference.
+- A manager-only CSV/Excel product importer with preview, row validation, stable-ID/barcode matching, and all-or-nothing database saving.
 - Product search by name or barcode/ISBN; scanning a matching barcode adds it to the cart.
 - Cart quantity controls, line and sale discounts, and manager PIN approval when the discount exceeds the configured threshold.
 - Cash tender/change calculation and transactional saving of the sale, payment, and tracked-stock deductions.
 - A saved receipt with shop details, timestamp, receipt number, items, discounts, totals, cashier, payment and change; print after sale or reprint by receipt number.
 - A 30-product sample catalogue, a local SQLite database, and calculation/checkout tests.
 
-Receipt printing uses the Windows printer driver and its print dialog; install the thermal printer driver and select the correct roll size in Windows first. Physical printing has not been tested in this Mac environment. Spreadsheet import, automatic backups, and restore are still to come. Use sample data for testing only; this build is not ready for live sales.
+Receipt printing uses the Windows printer driver and its print dialog; install the thermal printer driver and select the correct roll size in Windows first. Physical printing has not been tested in this Mac environment. Automatic backups and restore are still to come. Use sample data for testing only; this build is not ready for live sales.
 
 ## Requirements
 
@@ -49,6 +50,7 @@ On first launch the app creates the local database under `%LOCALAPPDATA%\JamiiBo
 10. Choose **Stock control** → **Adjust stock**. Select a product, choose **Damaged** or **Lost**, enter a negative quantity and a note, then save. Confirm stock decreases.
 11. Try **Stock count correction** with a negative or positive difference. On the **Low stock** tab, products at or below their reorder level should appear; services should not.
 12. Choose **Daily report**. Select today, enter the starting drawer float, confirm net sales and sale count, and compare counted cash with the expected amount. Record the close once; the date cannot be closed again with the same app.
+13. Choose **Import**. Download the CSV template or prepare an Excel .xlsx/CSV file with Name, Category, Barcode, PurchasePriceKes, SellingPriceKes, StockQuantity, ReorderLevel, TracksStock, SupplierName and ProductId columns. Review valid/invalid rows, then confirm the import. Existing barcodes are updated; new rows receive stable IDs.
 
 The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 

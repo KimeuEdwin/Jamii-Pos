@@ -72,6 +72,13 @@
                             FontSize="15"
                             Visibility="Collapsed"
                             x:Name="DailyReportButton" />
+                    <Button Content="Import"
+                            Click="ImportProducts_Click"
+                            Margin="0,0,8,0"
+                            Padding="16,9"
+                            FontSize="15"
+                            Visibility="Collapsed"
+                            x:Name="ImportButton" />
                     <Button Content="Reprint receipt"
                             Click="ReprintReceipt_Click"
                             Margin="0,0,8,0"
