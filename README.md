@@ -13,6 +13,7 @@ The first checkout flow now includes:
 - A manager-only daily report and end-of-day cash close showing gross/net sales, sale count, category totals, top-selling items, opening float, expected cash, counted cash and the difference.
 - A manager-only CSV/Excel product importer with preview, row validation, stable-ID/barcode matching, and all-or-nothing database saving.
 - Automatic daily SQLite backup to a manager-chosen folder, plus manual backup and validated restore with a safety copy.
+- A manager-only shop settings screen for the shop name, address, phone and manager-discount threshold.
 - Product search by name or barcode/ISBN; scanning a matching barcode adds it to the cart.
 - Cart quantity controls, line and sale discounts, and manager PIN approval when the discount exceeds the configured threshold.
 - Cash tender/change calculation and transactional saving of the sale, payment, and tracked-stock deductions.
@@ -53,6 +54,7 @@ On first launch the app creates the local database under `%LOCALAPPDATA%\JamiiBo
 12. Choose **Daily report**. Select today, enter the starting drawer float, confirm net sales and sale count, and compare counted cash with the expected amount. Record the close once; the date cannot be closed again with the same app.
 13. Choose **Import**. Download the CSV template or prepare an Excel .xlsx/CSV file with Name, Category, Barcode, PurchasePriceKes, SellingPriceKes, StockQuantity, ReorderLevel, TracksStock, SupplierName and ProductId columns. Review valid/invalid rows, then confirm the import. Existing barcodes are updated; new rows receive stable IDs.
 14. Choose **Backup**. Save a backup folder, create a manual backup, or choose a `.db` backup to restore. Restore requires manager approval and a restart.
+15. Choose **Settings**. Enter the exact shop name, Machakos address and phone number, and confirm the discount threshold that requires manager approval.
 
 The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 

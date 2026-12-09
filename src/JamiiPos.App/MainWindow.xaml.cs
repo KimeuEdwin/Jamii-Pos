@@ -82,6 +82,9 @@ public partial class MainWindow : Window
         BackupButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        SettingsButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -390,6 +393,17 @@ public partial class MainWindow : Window
         }
 
         new BackupWindow(_currentUser) { Owner = this }.ShowDialog();
+    }
+
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can change shop settings.");
+            return;
+        }
+
+        new ShopSettingsWindow(_currentUser) { Owner = this }.ShowDialog();
     }
 
     private void ReprintReceipt_Click(object sender, RoutedEventArgs e)
