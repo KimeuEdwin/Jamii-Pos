@@ -1,0 +1,87 @@
+<Window x:Class="JamiiPos.App.BackupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Automatic backup and restore"
+        Width="720"
+        SizeToContent="Height"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5FAFC">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Backup and restore"
+                   FontSize="25"
+                   FontWeight="Bold"
+                   Margin="0,0,0,14" />
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#D5E5EB"
+                BorderThickness="1"
+                Padding="18"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Automatic backup folder"
+                           FontSize="16"
+                           FontWeight="SemiBold" />
+                <DockPanel Margin="0,6,0,10">
+                    <Button Content="Browse"
+                            DockPanel.Dock="Right"
+                            Click="BrowseFolder_Click"
+                            Padding="14,8"
+                            Margin="8,0,0,0" />
+                    <TextBox x:Name="FolderBox"
+                             FontSize="16"
+                             Padding="8"
+                             IsReadOnly="True" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Save folder"
+                            Click="SaveFolder_Click"
+                            Padding="14,9"
+                            Margin="0,0,8,0"
+                            Background="{StaticResource JamiiBlue}" />
+                    <Button Content="Back up now"
+                            Click="BackupNow_Click"
+                            Padding="14,9"
+                            Background="{StaticResource JamiiRed}"
+                            Foreground="White"
+                            FontWeight="SemiBold" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2"
+                Background="White"
+                BorderBrush="#D5E5EB"
+                BorderThickness="1"
+                Padding="18"
+                Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Restore"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="Restore replaces all current sales and stock data. A safety copy of the current database is created first."
+                           FontSize="14"
+                           Foreground="#46545B"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,12" />
+                <Button Content="Choose backup and restore"
+                        Click="Restore_Click"
+                        Padding="14,10"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        HorizontalAlignment="Left" />
+            </StackPanel>
+        </Border>
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="3"
+                   FontSize="14"
+                   Foreground="#46545B"
+                   TextWrapping="Wrap" />
+    </Grid>
+</Window>

@@ -1,6 +1,9 @@
 using System.Windows;
+using System.IO;
+using JamiiPos.Infrastructure.Backup;
 using JamiiPos.Infrastructure.Checkout;
 using JamiiPos.Infrastructure.Database;
+using Microsoft.Data.Sqlite;
 
 namespace JamiiPos.App;
 
@@ -13,6 +16,7 @@ public partial class App : Application
     public static StockAdjustmentStore StockAdjustment { get; private set; } = null!;
     public static DailyReportStore DailyReport { get; private set; } = null!;
     public static ProductImportStore ProductImport { get; private set; } = null!;
+    public static BackupStore Backup { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -24,6 +28,23 @@ public partial class App : Application
         StockAdjustment = new StockAdjustmentStore(Database);
         DailyReport = new DailyReportStore(Database);
         ProductImport = new ProductImportStore(Database);
+        Backup = new BackupStore(Database);
+        try
+        {
+            Backup.RunDailyAutomaticBackup();
+        }
+        catch (IOException)
+        {
+            // The till remains usable; Windows will retry on a later launch.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // The till remains usable; Windows will retry on a later launch.
+        }
+        catch (SqliteException)
+        {
+            // The till remains usable; Windows will retry on a later launch.
+        }
         base.OnStartup(e);
     }
 }

@@ -79,6 +79,9 @@ public partial class MainWindow : Window
         ImportButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        BackupButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -370,6 +373,23 @@ public partial class MainWindow : Window
         }
 
         new ProductImportWindow(_currentUser) { Owner = this }.ShowDialog();
+    }
+
+    private void Backup_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can manage backups.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before backup or restore.");
+            return;
+        }
+
+        new BackupWindow(_currentUser) { Owner = this }.ShowDialog();
     }
 
     private void ReprintReceipt_Click(object sender, RoutedEventArgs e)

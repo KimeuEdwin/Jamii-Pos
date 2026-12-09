@@ -5,11 +5,13 @@ namespace JamiiPos.Infrastructure.Database;
 public sealed class SqliteDatabase
 {
     private readonly string _connectionString;
+    private readonly string _databasePath;
 
     public SqliteDatabase(string databasePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
         var fullPath = Path.GetFullPath(databasePath);
+        _databasePath = fullPath;
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         _connectionString = new SqliteConnectionStringBuilder
         {
@@ -58,6 +60,8 @@ public sealed class SqliteDatabase
         command.CommandText = "SELECT COUNT(*) FROM Products;";
         return Convert.ToInt32(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
     }
+
+    public string DatabasePath => _databasePath;
 
     internal SqliteConnection OpenConnection()
     {
