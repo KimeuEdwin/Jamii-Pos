@@ -8,13 +8,14 @@ The first checkout flow now includes:
 
 - First-run setup for a manager PIN, plus PIN login and manager-created cashier/manager accounts.
 - A manager-only product catalogue to search, add, and edit products and supplier names. Product IDs stay stable, and existing stock cannot be edited from this screen.
+- A manager-only supplier stock receipt screen. It records supplier, optional invoice/delivery reference, quantity and unit cost; stock and the receipt history entry save together, and the product's current buying price updates to the received unit cost.
 - Product search by name or barcode/ISBN; scanning a matching barcode adds it to the cart.
 - Cart quantity controls, line and sale discounts, and manager PIN approval when the discount exceeds the configured threshold.
 - Cash tender/change calculation and transactional saving of the sale, payment, and tracked-stock deductions.
 - A saved receipt with shop details, timestamp, receipt number, items, discounts, totals, cashier, payment and change; print after sale or reprint by receipt number.
 - A 30-product sample catalogue, a local SQLite database, and calculation/checkout tests.
 
-Receipt printing uses the Windows printer driver and its print dialog; install the thermal printer driver and select the correct roll size in Windows first. Physical printing has not been tested in this Mac environment. Stock receiving/adjustments, reports and day close, spreadsheet import, automatic backups, and restore are still to come. Use sample data for testing only; this build is not ready for live sales.
+Receipt printing uses the Windows printer driver and its print dialog; install the thermal printer driver and select the correct roll size in Windows first. Physical printing has not been tested in this Mac environment. Stock adjustments, reports and day close, spreadsheet import, automatic backups, and restore are still to come. Use sample data for testing only; this build is not ready for live sales.
 
 ## Requirements
 
@@ -42,6 +43,7 @@ On first launch the app creates the local database under `%LOCALAPPDATA%\JamiiBo
 6. To test manager approval, add a product worth more than KES 500, enter a discount over KES 500, and complete the sale with a manager PIN.
 7. Use **Reprint receipt** in the top bar and enter the receipt number shown after the sale.
 8. While signed in as manager, choose **Products** to search the catalogue, add a product, or select a product and choose **Edit selected**. On a new product you may set opening stock; on an existing product, stock is read-only so its history stays consistent.
+9. Choose **Receive stock**, select a tracked product, enter supplier, delivery reference, received quantity and unit buying cost, then save. Confirm the quantity and current buying price change and that the receipt appears in stock history (the full history screen is a later step).
 
 The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 
@@ -50,4 +52,5 @@ The starter data and test PINs are not real shop data. Do not use the sample cat
 - All prices and amounts are stored as whole Kenyan shillings in integer columns.
 - Product and sale records use stable IDs; receipt lines retain product-name and price snapshots.
 - Sale, stock, and payment history tables are designed to retain reversal records rather than deleting sales.
+- Supplier receipts retain their supplier, invoice/delivery reference and unit cost on the stock movement; a later product price change does not overwrite that receipt history.
 - Database migrations are embedded in `src/JamiiPos.Infrastructure/Database/Migrations` and recorded in `SchemaMigrations`.

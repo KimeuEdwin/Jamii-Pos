@@ -231,7 +231,7 @@ public sealed class ProductCatalogStore
         command.Parameters.AddWithValue("$supplierId", (object?)supplierId ?? DBNull.Value);
     }
 
-    private static string? FindOrCreateSupplier(
+    internal static string? FindOrCreateSupplier(
         SqliteConnection connection,
         SqliteTransaction transaction,
         string? supplierName)

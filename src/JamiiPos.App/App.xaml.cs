@@ -9,6 +9,7 @@ public partial class App : Application
     public static SqliteDatabase Database { get; private set; } = null!;
     public static PosStore Store { get; private set; } = null!;
     public static ProductCatalogStore ProductCatalog { get; private set; } = null!;
+    public static StockReceivingStore StockReceiving { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -16,6 +17,7 @@ public partial class App : Application
         Database.Initialize();
         Store = new PosStore(Database);
         ProductCatalog = new ProductCatalogStore(Database);
+        StockReceiving = new StockReceivingStore(Database);
         base.OnStartup(e);
     }
 }

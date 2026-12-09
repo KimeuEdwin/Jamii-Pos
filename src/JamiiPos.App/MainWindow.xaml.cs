@@ -67,6 +67,9 @@ public partial class MainWindow : Window
         ProductsButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        ReceiveStockButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -281,6 +284,26 @@ public partial class MainWindow : Window
 
         var catalogWindow = new ProductCatalogWindow { Owner = this };
         catalogWindow.ShowDialog();
+        SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
+            ? null
+            : SearchProducts(SearchBox.Text);
+    }
+
+    private void ReceiveStock_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can receive supplier stock.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before receiving stock.");
+            return;
+        }
+
+        new StockReceivingWindow(_currentUser) { Owner = this }.ShowDialog();
         SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
             ? null
             : SearchProducts(SearchBox.Text);
