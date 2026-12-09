@@ -73,6 +73,9 @@ public partial class MainWindow : Window
         StockControlButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        DailyReportButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -330,6 +333,23 @@ public partial class MainWindow : Window
         SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
             ? null
             : SearchProducts(SearchBox.Text);
+    }
+
+    private void DailyReport_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can view the daily report.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before closing or viewing the day.");
+            return;
+        }
+
+        new DailyReportWindow(_currentUser) { Owner = this }.ShowDialog();
     }
 
     private void ReprintReceipt_Click(object sender, RoutedEventArgs e)

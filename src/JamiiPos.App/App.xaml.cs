@@ -11,6 +11,7 @@ public partial class App : Application
     public static ProductCatalogStore ProductCatalog { get; private set; } = null!;
     public static StockReceivingStore StockReceiving { get; private set; } = null!;
     public static StockAdjustmentStore StockAdjustment { get; private set; } = null!;
+    public static DailyReportStore DailyReport { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -20,6 +21,7 @@ public partial class App : Application
         ProductCatalog = new ProductCatalogStore(Database);
         StockReceiving = new StockReceivingStore(Database);
         StockAdjustment = new StockAdjustmentStore(Database);
+        DailyReport = new DailyReportStore(Database);
         base.OnStartup(e);
     }
 }
