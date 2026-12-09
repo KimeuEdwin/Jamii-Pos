@@ -2,20 +2,21 @@
 
 An offline-first Windows till for Jamii Booksellers Limited. The app is being built in small, reviewable steps.
 
-## Current step
+## Current capabilities
 
 The first checkout flow now includes:
 
 - First-run setup for a manager PIN, plus PIN login and manager-created cashier/manager accounts.
 - A manager-only product catalogue to search, add, and edit products and supplier names. Product IDs stay stable, and existing stock cannot be edited from this screen.
 - A manager-only supplier stock receipt screen. It records supplier, optional invoice/delivery reference, quantity and unit cost; stock and the receipt history entry save together, and the product's current buying price updates to the received unit cost.
+- A manager-only stock-control screen showing products at or below reorder level, plus adjustments for damaged/lost goods, stock-count corrections, and other reasoned changes.
 - Product search by name or barcode/ISBN; scanning a matching barcode adds it to the cart.
 - Cart quantity controls, line and sale discounts, and manager PIN approval when the discount exceeds the configured threshold.
 - Cash tender/change calculation and transactional saving of the sale, payment, and tracked-stock deductions.
 - A saved receipt with shop details, timestamp, receipt number, items, discounts, totals, cashier, payment and change; print after sale or reprint by receipt number.
 - A 30-product sample catalogue, a local SQLite database, and calculation/checkout tests.
 
-Receipt printing uses the Windows printer driver and its print dialog; install the thermal printer driver and select the correct roll size in Windows first. Physical printing has not been tested in this Mac environment. Stock adjustments, reports and day close, spreadsheet import, automatic backups, and restore are still to come. Use sample data for testing only; this build is not ready for live sales.
+Receipt printing uses the Windows printer driver and its print dialog; install the thermal printer driver and select the correct roll size in Windows first. Physical printing has not been tested in this Mac environment. Daily reports and day close, spreadsheet import, automatic backups, and restore are still to come. Use sample data for testing only; this build is not ready for live sales.
 
 ## Requirements
 
@@ -44,6 +45,8 @@ On first launch the app creates the local database under `%LOCALAPPDATA%\JamiiBo
 7. Use **Reprint receipt** in the top bar and enter the receipt number shown after the sale.
 8. While signed in as manager, choose **Products** to search the catalogue, add a product, or select a product and choose **Edit selected**. On a new product you may set opening stock; on an existing product, stock is read-only so its history stays consistent.
 9. Choose **Receive stock**, select a tracked product, enter supplier, delivery reference, received quantity and unit buying cost, then save. Confirm the quantity and current buying price change and that the receipt appears in stock history (the full history screen is a later step).
+10. Choose **Stock control** → **Adjust stock**. Select a product, choose **Damaged** or **Lost**, enter a negative quantity and a note, then save. Confirm stock decreases.
+11. Try **Stock count correction** with a negative or positive difference. On the **Low stock** tab, products at or below their reorder level should appear; services should not.
 
 The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 

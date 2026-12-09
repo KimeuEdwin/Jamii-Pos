@@ -60,6 +60,47 @@ public sealed class ProductCatalogStore
         return products;
     }
 
+    public IReadOnlyList<CatalogProduct> FindLowStockProducts(int limit = 1000)
+    {
+        if (limit is < 1 or > 1000)
+        {
+            throw new ArgumentOutOfRangeException(nameof(limit), "Product list size must be between 1 and 1000.");
+        }
+
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT p.ProductId, p.Name, p.Category, p.Barcode, p.PurchasePriceKes,
+                p.SellingPriceKes, p.StockQuantity, p.ReorderLevel, p.TracksStock, s.Name
+            FROM Products p
+            LEFT JOIN Suppliers s ON s.SupplierId = p.SupplierId
+            WHERE p.IsActive = 1 AND p.TracksStock = 1
+                AND p.StockQuantity <= p.ReorderLevel
+            ORDER BY (p.ReorderLevel - p.StockQuantity) DESC, p.Name COLLATE NOCASE
+            LIMIT $limit;
+            """;
+        command.Parameters.AddWithValue("$limit", limit);
+
+        var products = new List<CatalogProduct>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            products.Add(new CatalogProduct(
+                Guid.Parse(reader.GetString(0)),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.GetInt64(4),
+                reader.GetInt64(5),
+                reader.GetInt32(6),
+                reader.GetInt32(7),
+                reader.GetInt32(8) == 1,
+                reader.IsDBNull(9) ? null : reader.GetString(9)));
+        }
+
+        return products;
+    }
+
     public CatalogProduct SaveProduct(SaveProductRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);

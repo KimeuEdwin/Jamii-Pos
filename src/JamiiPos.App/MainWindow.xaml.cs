@@ -70,6 +70,9 @@ public partial class MainWindow : Window
         ReceiveStockButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        StockControlButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -304,6 +307,26 @@ public partial class MainWindow : Window
         }
 
         new StockReceivingWindow(_currentUser) { Owner = this }.ShowDialog();
+        SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
+            ? null
+            : SearchProducts(SearchBox.Text);
+    }
+
+    private void StockControl_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can adjust inventory.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before adjusting stock.");
+            return;
+        }
+
+        new StockControlWindow(_currentUser) { Owner = this }.ShowDialog();
         SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
             ? null
             : SearchProducts(SearchBox.Text);
