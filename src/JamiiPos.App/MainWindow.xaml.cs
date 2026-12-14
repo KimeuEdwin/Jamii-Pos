@@ -85,6 +85,9 @@ public partial class MainWindow : Window
         SettingsButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        SaleCorrectionButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
@@ -92,6 +95,7 @@ public partial class MainWindow : Window
         SearchResultsList.ItemsSource = null;
         SearchBox.Clear();
         SearchBox.Focus();
+        LoadQuickButtons();
         UpdateTotals();
         SetStatus("Ready for sale.");
     }
@@ -405,6 +409,172 @@ public partial class MainWindow : Window
 
         new ShopSettingsWindow(_currentUser) { Owner = this }.ShowDialog();
     }
+
+    private void LoadQuickButtons()
+    {
+        QuickButtonsPanel.Children.Clear();
+        try
+        {
+            foreach (var product in App.ProductCatalog.FindProducts(null, 8))
+            {
+                var button = new Button
+                {
+                    Content = new TextBlock
+                    {
+                        Text = $"{product.Name}\n{FormatKes(product.SellingPriceKes)}",
+                        TextAlignment = TextAlignment.Center,
+                        TextWrapping = TextWrapping.Wrap
+                    },
+                    Tag = product,
+                    Width = 112,
+                    Height = 64,
+                    Margin = new Thickness(0, 0, 8, 8),
+                    FontSize = 13,
+                    Background = (Brush)FindResource("JamiiBlue"),
+                    Foreground = Brushes.Black
+                };
+                button.Click += QuickButton_Click;
+                QuickButtonsPanel.Children.Add(button);
+            }
+        }
+        catch (SqliteException exception)
+        {
+            SetStatus($"Could not load quick buttons: {exception.Message}");
+        }
+    }
+
+    private void QuickButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: CatalogProduct product })
+        {
+            var lookup = new ProductLookupResult(
+                product.ProductId,
+                product.Name,
+                product.Category,
+                product.Barcode,
+                product.SellingPriceKes,
+                product.StockQuantity,
+                product.TracksStock);
+            AddProduct(lookup);
+        }
+    }
+
+    private void SaleCorrection_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can void or return a sale.");
+            return;
+        }
+
+        var receiptBox = new TextBox { FontSize = 18, Padding = new Thickness(8) };
+        var reasonBox = new TextBox
+        {
+            FontSize = 16,
+            Padding = new Thickness(8),
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            MinHeight = 70
+        };
+        var typeBox = new ComboBox
+        {
+            FontSize = 17,
+            Padding = new Thickness(8),
+            ItemsSource = new[]
+            {
+                new CorrectionOption(SaleCorrectionType.Void, "Void sale"),
+                new CorrectionOption(SaleCorrectionType.Return, "Return sale")
+            },
+            DisplayMemberPath = nameof(CorrectionOption.Label),
+            SelectedValuePath = nameof(CorrectionOption.Type),
+            SelectedIndex = 0
+        };
+        var dialog = CreateFormDialog("Void or return sale", 460);
+        var content = new StackPanel();
+        AddField(content, "Receipt number", receiptBox);
+        AddField(content, "Action", typeBox);
+        AddField(content, "Reason (required)", reasonBox);
+        var errorText = new TextBlock
+        {
+            Foreground = Brushes.Firebrick,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 8, 0, 8)
+        };
+        content.Children.Add(errorText);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        buttons.Children.Add(new Button
+        {
+            Content = "Cancel",
+            Padding = new Thickness(14, 8, 14, 8),
+            Margin = new Thickness(0, 0, 8, 0),
+            IsCancel = true
+        });
+        var confirmButton = new Button
+        {
+            Content = "Record correction",
+            Padding = new Thickness(14, 8, 14, 8),
+            Background = (Brush)FindResource("JamiiRed"),
+            Foreground = Brushes.White,
+            IsDefault = true
+        };
+        confirmButton.Click += (_, _) =>
+        {
+            if (typeBox.SelectedItem is not CorrectionOption option)
+            {
+                errorText.Text = "Choose an action.";
+                return;
+            }
+
+            try
+            {
+                var result = App.SaleCorrection.CorrectSale(new SaleCorrectionRequest(
+                    _currentUser!.UserId,
+                    receiptBox.Text,
+                    option.Type,
+                    reasonBox.Text));
+                dialog.DialogResult = true;
+                MessageBox.Show(
+                    this,
+                    $"{(option.Type == SaleCorrectionType.Void ? "Sale voided" : "Sale returned")}.\n"
+                    + $"Correction receipt: {result.CorrectionReceiptNumber}\n"
+                    + $"Cash refunded: {FormatKes(result.RefundedCashKes)}\n"
+                    + $"Items restocked: {result.RestockedItemCount}",
+                    "Sale correction recorded",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (ArgumentException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (KeyNotFoundException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (InvalidOperationException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (SqliteException exception)
+            {
+                errorText.Text = $"Could not record the correction: {exception.Message}";
+            }
+        };
+        buttons.Children.Add(confirmButton);
+        content.Children.Add(buttons);
+        dialog.Content = new Border { Padding = new Thickness(24), Child = content };
+        dialog.ShowDialog();
+    }
+
+    private sealed record CorrectionOption(SaleCorrectionType Type, string Label);
 
     private void ReprintReceipt_Click(object sender, RoutedEventArgs e)
     {
