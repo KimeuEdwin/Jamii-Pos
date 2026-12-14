@@ -1,0 +1,10 @@
+{
+  "description": "Helps teams bootstrap and verify imported projects, preparing live and deployment previews so developers can confidently review and launch their apps.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
