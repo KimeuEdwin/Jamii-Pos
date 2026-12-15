@@ -1,15 +1,54 @@
-<Window x:Class="JamiiPos.App.StockControlWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Stock control"
-        Width="1180"
-        Height="760"
-        MinWidth="980"
-        MinHeight="620"
-        WindowStartupLocation="CenterOwner"
-        Background="#F5FAFC">
-    <Grid Margin="20">
-        <TabControl x:Name="ControlTabs" FontSize="17">
+<UserControl x:Class="JamiiPos.App.StockControlWindow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <UniformGrid Grid.Row="0" Columns="2" Margin="0,0,0,12">
+            <Border Background="White"
+                    BorderBrush="{StaticResource CardBorder}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="16"
+                    Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="Tracked products"
+                               FontSize="12"
+                               Foreground="{StaticResource MutedText}" />
+                    <TextBlock x:Name="TrackedProductCountText"
+                               Text="0"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource PrimaryText}"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Background="White"
+                    BorderBrush="{StaticResource CardBorder}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="16"
+                    Margin="6,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Low-stock items"
+                               FontSize="12"
+                               Foreground="{StaticResource MutedText}" />
+                    <TextBlock x:Name="LowStockCountText"
+                               Text="0"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource JamiiRed}"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <TabControl x:Name="ControlTabs"
+                    Grid.Row="1"
+                    FontSize="14">
             <TabItem Header="Low stock">
                 <Grid Margin="12">
                     <Grid.RowDefinitions>
@@ -21,10 +60,10 @@
                         <Button Content="Refresh"
                                 DockPanel.Dock="Right"
                                 Click="RefreshLowStock_Click"
-                                Padding="14,8" />
-                        <TextBlock Text="Tracked products at or below their reorder level"
+                                Padding="12,7" />
+                        <TextBlock Text="Products at or below their reorder level"
                                    VerticalAlignment="Center"
-                                   FontSize="18"
+                                   FontSize="14"
                                    FontWeight="SemiBold" />
                     </DockPanel>
                     <DataGrid x:Name="LowStockGrid"
@@ -36,29 +75,42 @@
                               CanUserReorderColumns="False"
                               SelectionMode="Single"
                               SelectionUnit="FullRow"
-                              RowHeight="42"
-                              GridLinesVisibility="Horizontal"
-                              BorderBrush="#D5E5EB">
+                              RowHeight="48">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Product" Binding="{Binding Name}" Width="2*" />
-                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="*" />
-                            <DataGridTextColumn Header="In stock" Binding="{Binding StockQuantity}" Width="*" />
-                            <DataGridTextColumn Header="Reorder at" Binding="{Binding ReorderLevel}" Width="*" />
-                            <DataGridTextColumn Header="Barcode / ISBN" Binding="{Binding Barcode}" Width="1.2*" />
-                            <DataGridTextColumn Header="Supplier" Binding="{Binding SupplierName}" Width="1.5*" />
+                            <DataGridTextColumn Header="PRODUCT" Binding="{Binding Name}" Width="2*" />
+                            <DataGridTextColumn Header="ON HAND" Binding="{Binding StockQuantity}" Width="*" />
+                            <DataGridTextColumn Header="REORDER AT" Binding="{Binding ReorderLevel}" Width="*" />
+                            <DataGridTextColumn Header="SUPPLIER" Binding="{Binding SupplierName}" Width="1.4*" />
+                            <DataGridTemplateColumn Header="STATUS" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FFF1DA"
+                                                CornerRadius="8"
+                                                Padding="8,3"
+                                                HorizontalAlignment="Left">
+                                            <TextBlock Text="Reorder"
+                                                       Foreground="#98601B"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                     <DockPanel Grid.Row="2" Margin="0,12,0,0">
                         <TextBlock x:Name="LowStockStatusText"
                                    DockPanel.Dock="Left"
                                    VerticalAlignment="Center"
-                                   FontSize="14"
-                                   Foreground="#46545B" />
+                                   FontSize="12"
+                                   Foreground="{StaticResource MutedText}" />
                         <Button Content="Adjust selected product"
                                 DockPanel.Dock="Right"
                                 Click="AdjustLowStock_Click"
-                                Padding="14,9"
-                                Background="{StaticResource JamiiBlue}" />
+                                Padding="13,8"
+                                Background="{StaticResource JamiiGreenLight}"
+                                Foreground="{StaticResource JamiiGreen}"
+                                FontWeight="SemiBold" />
                     </DockPanel>
                 </Grid>
             </TabItem>
@@ -76,12 +128,11 @@
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,10">
                             <TextBlock Text="Choose a tracked product"
-                                       FontSize="19"
+                                       FontSize="16"
                                        FontWeight="SemiBold"
                                        Margin="0,0,0,7" />
                             <TextBox x:Name="ProductSearchBox"
                                      FontSize="17"
-                                     Padding="8"
                                      ToolTip="Search by name, barcode or supplier"
                                      TextChanged="ProductSearchBox_TextChanged" />
                         </StackPanel>
@@ -94,9 +145,7 @@
                                   CanUserReorderColumns="False"
                                   SelectionMode="Single"
                                   SelectionUnit="FullRow"
-                                  RowHeight="40"
-                                  GridLinesVisibility="Horizontal"
-                                  BorderBrush="#D5E5EB"
+                                  RowHeight="44"
                                   SelectionChanged="ProductsGrid_SelectionChanged">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Product" Binding="{Binding Name}" Width="2*" />
@@ -112,12 +161,13 @@
                     </Grid>
                     <Border Grid.Column="1"
                             Background="White"
-                            BorderBrush="#D5E5EB"
+                            BorderBrush="{StaticResource CardBorder}"
                             BorderThickness="1"
+                            CornerRadius="10"
                             Padding="20">
                         <StackPanel>
                             <TextBlock Text="Record an adjustment"
-                                       FontSize="22"
+                                       FontSize="19"
                                        FontWeight="Bold"
                                        Margin="0,0,0,12" />
                             <TextBlock x:Name="SelectedProductText"
@@ -168,12 +218,11 @@
                                     FontSize="18"
                                     FontWeight="Bold"
                                     Padding="13,11"
-                                    Background="{StaticResource JamiiRed}"
-                                    Foreground="White" />
+                                    Style="{StaticResource PrimaryButtonStyle}" />
                         </StackPanel>
                     </Border>
                 </Grid>
             </TabItem>
         </TabControl>
     </Grid>
-</Window>
+</UserControl>

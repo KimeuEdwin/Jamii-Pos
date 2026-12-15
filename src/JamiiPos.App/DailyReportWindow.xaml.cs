@@ -7,7 +7,7 @@ using Microsoft.Data.Sqlite;
 
 namespace JamiiPos.App;
 
-public partial class DailyReportWindow : Window
+public partial class DailyReportWindow : UserControl
 {
     private readonly PosUser _manager;
     private DailySalesReport? _report;

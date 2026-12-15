@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 
 namespace JamiiPos.App;
 
-public partial class StockControlWindow : Window
+public partial class StockControlWindow : UserControl
 {
     private readonly PosUser _manager;
     private CatalogProduct? _selectedProduct;
@@ -158,6 +158,7 @@ public partial class StockControlWindow : Window
                 .Where(product => product.TracksStock)
                 .ToList();
             ProductsGrid.ItemsSource = products;
+            TrackedProductCountText.Text = products.Count.ToString(CultureInfo.InvariantCulture);
             if (selectProductId is Guid productId)
             {
                 ProductsGrid.SelectedItem =
@@ -169,6 +170,7 @@ public partial class StockControlWindow : Window
         catch (SqliteException exception)
         {
             ProductsGrid.ItemsSource = null;
+            TrackedProductCountText.Text = "—";
             ProductListStatusText.Text = $"Could not load products: {exception.Message}";
         }
     }
@@ -179,6 +181,7 @@ public partial class StockControlWindow : Window
         {
             var products = App.ProductCatalog.FindLowStockProducts();
             LowStockGrid.ItemsSource = products;
+            LowStockCountText.Text = products.Count.ToString(CultureInfo.InvariantCulture);
             LowStockStatusText.Text = products.Count == 0
                 ? "No products are at or below their reorder level."
                 : $"{products.Count} product(s) need attention.";
@@ -186,6 +189,7 @@ public partial class StockControlWindow : Window
         catch (SqliteException exception)
         {
             LowStockGrid.ItemsSource = null;
+            LowStockCountText.Text = "—";
             LowStockStatusText.Text = $"Could not load low-stock products: {exception.Message}";
         }
     }

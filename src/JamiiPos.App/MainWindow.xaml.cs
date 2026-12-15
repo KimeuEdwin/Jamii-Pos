@@ -41,18 +41,28 @@ public partial class MainWindow : Window
 
     private void ShowManagerSetup()
     {
+        NavigationColumn.Width = new GridLength(0);
+        NavigationPanel.Visibility = Visibility.Collapsed;
+        MainHeader.Visibility = Visibility.Collapsed;
         SetupPanel.Visibility = Visibility.Visible;
         LoginPanel.Visibility = Visibility.Collapsed;
         TillPanel.Visibility = Visibility.Collapsed;
+        ManagementHost.Content = null;
+        ManagementHost.Visibility = Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Collapsed;
         SetupNameBox.Focus();
     }
 
     private void ShowLogin()
     {
+        NavigationColumn.Width = new GridLength(0);
+        NavigationPanel.Visibility = Visibility.Collapsed;
+        MainHeader.Visibility = Visibility.Collapsed;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Visible;
         TillPanel.Visibility = Visibility.Collapsed;
+        ManagementHost.Content = null;
+        ManagementHost.Visibility = Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Collapsed;
         LoginNameBox.Focus();
     }
@@ -88,16 +98,52 @@ public partial class MainWindow : Window
         SaleCorrectionButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        NavigationColumn.Width = new GridLength(236);
+        NavigationPanel.Visibility = Visibility.Visible;
+        MainHeader.Visibility = Visibility.Visible;
         SessionBar.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
         TillPanel.Visibility = Visibility.Visible;
+        ManagementHost.Content = null;
+        ManagementHost.Visibility = Visibility.Collapsed;
+        SetPageHeader(
+            "New sale",
+            $"{DateTime.Today:dddd, d MMMM} · Till 01");
+        SetActiveNavigation(CheckoutNavButton);
         SearchResultsList.ItemsSource = null;
         SearchBox.Clear();
         SearchBox.Focus();
         LoadQuickButtons();
         UpdateTotals();
         SetStatus("Ready for sale.");
+    }
+
+    private void Checkout_Click(object sender, RoutedEventArgs e)
+    {
+        ManagementHost.Content = null;
+        ManagementHost.Visibility = Visibility.Collapsed;
+        TillPanel.Visibility = Visibility.Visible;
+        SetPageHeader("New sale", $"{DateTime.Today:dddd, d MMMM} · Till 01");
+        SetActiveNavigation(CheckoutNavButton);
+        SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
+            ? GetAllProductResults()
+            : SearchProducts(SearchBox.Text);
+        SearchBox.Focus();
+    }
+
+    private void ShowAllProducts_Click(object sender, RoutedEventArgs e)
+    {
+        SearchBox.Clear();
+        SearchBox.Focus();
+    }
+
+    private void AddSearchResult_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: ProductLookupResult product })
+        {
+            AddProduct(product);
+        }
     }
 
     private void CreateManager_Click(object sender, RoutedEventArgs e)
@@ -301,11 +347,11 @@ public partial class MainWindow : Window
             return;
         }
 
-        var catalogWindow = new ProductCatalogWindow { Owner = this };
-        catalogWindow.ShowDialog();
-        SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
-            ? null
-            : SearchProducts(SearchBox.Text);
+        ShowManagementPage(
+            new ProductCatalogWindow(),
+            ProductsButton,
+            "Product catalogue",
+            "Manage products, prices and reorder levels");
     }
 
     private void ReceiveStock_Click(object sender, RoutedEventArgs e)
@@ -323,9 +369,7 @@ public partial class MainWindow : Window
         }
 
         new StockReceivingWindow(_currentUser) { Owner = this }.ShowDialog();
-        SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
-            ? null
-            : SearchProducts(SearchBox.Text);
+        RefreshProductDataViews();
     }
 
     private void StockControl_Click(object sender, RoutedEventArgs e)
@@ -342,10 +386,11 @@ public partial class MainWindow : Window
             return;
         }
 
-        new StockControlWindow(_currentUser) { Owner = this }.ShowDialog();
-        SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
-            ? null
-            : SearchProducts(SearchBox.Text);
+        ShowManagementPage(
+            new StockControlWindow(_currentUser),
+            StockControlButton,
+            "Stock control",
+            "Review stock levels and recent movement");
     }
 
     private void DailyReport_Click(object sender, RoutedEventArgs e)
@@ -362,7 +407,59 @@ public partial class MainWindow : Window
             return;
         }
 
-        new DailyReportWindow(_currentUser) { Owner = this }.ShowDialog();
+        ShowManagementPage(
+            new DailyReportWindow(_currentUser),
+            DailyReportButton,
+            "Daily report",
+            $"Today · {DateTime.Today:dddd, d MMMM}");
+    }
+
+    private void ShowManagementPage(
+        UserControl page,
+        Button navigationButton,
+        string title,
+        string subtitle)
+    {
+        TillPanel.Visibility = Visibility.Collapsed;
+        ManagementHost.Content = page;
+        ManagementHost.Visibility = Visibility.Visible;
+        SetPageHeader(title, subtitle);
+        SetActiveNavigation(navigationButton);
+    }
+
+    private void SetPageHeader(string title, string subtitle)
+    {
+        PageTitleText.Text = title;
+        PageSubtitleText.Text = subtitle;
+    }
+
+    private void SetActiveNavigation(Button activeButton)
+    {
+        Button[] navigationButtons =
+        [
+            CheckoutNavButton,
+            ProductsButton,
+            StockControlButton,
+            DailyReportButton,
+            ReprintReceiptButton,
+            ReceiveStockButton,
+            ImportButton,
+            BackupButton,
+            SettingsButton,
+            SaleCorrectionButton,
+            AddUserButton
+        ];
+
+        foreach (var button in navigationButtons)
+        {
+            button.ClearValue(Button.BackgroundProperty);
+            button.ClearValue(Button.ForegroundProperty);
+            button.ClearValue(Control.FontWeightProperty);
+        }
+
+        activeButton.Background = (Brush)FindResource("JamiiWhite");
+        activeButton.Foreground = (Brush)FindResource("JamiiGreen");
+        activeButton.FontWeight = FontWeights.SemiBold;
     }
 
     private void ImportProducts_Click(object sender, RoutedEventArgs e)
@@ -380,6 +477,7 @@ public partial class MainWindow : Window
         }
 
         new ProductImportWindow(_currentUser) { Owner = this }.ShowDialog();
+        RefreshProductDataViews();
     }
 
     private void Backup_Click(object sender, RoutedEventArgs e)
@@ -397,6 +495,7 @@ public partial class MainWindow : Window
         }
 
         new BackupWindow(_currentUser) { Owner = this }.ShowDialog();
+        RefreshProductDataViews();
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)
@@ -408,6 +507,27 @@ public partial class MainWindow : Window
         }
 
         new ShopSettingsWindow(_currentUser) { Owner = this }.ShowDialog();
+    }
+
+    private void RefreshProductDataViews()
+    {
+        LoadQuickButtons();
+
+        if (TillPanel.Visibility == Visibility.Visible)
+        {
+            SearchResultsList.ItemsSource = string.IsNullOrWhiteSpace(SearchBox.Text)
+                ? GetAllProductResults()
+                : SearchProducts(SearchBox.Text);
+            return;
+        }
+
+        ManagementHost.Content = ManagementHost.Content switch
+        {
+            ProductCatalogWindow => new ProductCatalogWindow(),
+            StockControlWindow => new StockControlWindow(_currentUser!),
+            DailyReportWindow => new DailyReportWindow(_currentUser!),
+            _ => ManagementHost.Content
+        };
     }
 
     private void LoadQuickButtons()
@@ -447,15 +567,7 @@ public partial class MainWindow : Window
     {
         if (sender is Button { Tag: CatalogProduct product })
         {
-            var lookup = new ProductLookupResult(
-                product.ProductId,
-                product.Name,
-                product.Category,
-                product.Barcode,
-                product.SellingPriceKes,
-                product.StockQuantity,
-                product.TracksStock);
-            AddProduct(lookup);
+            AddProduct(ToLookupResult(product));
         }
     }
 
@@ -571,7 +683,10 @@ public partial class MainWindow : Window
         buttons.Children.Add(confirmButton);
         content.Children.Add(buttons);
         dialog.Content = new Border { Padding = new Thickness(24), Child = content };
-        dialog.ShowDialog();
+        if (dialog.ShowDialog() == true)
+        {
+            RefreshProductDataViews();
+        }
     }
 
     private sealed record CorrectionOption(SaleCorrectionType Type, string Label);
@@ -724,7 +839,7 @@ public partial class MainWindow : Window
 
         var query = SearchBox.Text.Trim();
         SearchResultsList.ItemsSource = string.IsNullOrEmpty(query)
-            ? null
+            ? GetAllProductResults()
             : SearchProducts(query);
         if (SearchResultsList.Items.Count > 0 && SearchResultsList.SelectedIndex < 0)
         {
@@ -798,6 +913,32 @@ public partial class MainWindow : Window
             return [];
         }
     }
+
+    private IReadOnlyList<ProductLookupResult> GetAllProductResults()
+    {
+        try
+        {
+            return App.ProductCatalog
+                .FindProducts(null, 30)
+                .Select(ToLookupResult)
+                .ToList();
+        }
+        catch (SqliteException exception)
+        {
+            SetStatus($"Could not load products: {exception.Message}");
+            return [];
+        }
+    }
+
+    private static ProductLookupResult ToLookupResult(CatalogProduct product) =>
+        new(
+            product.ProductId,
+            product.Name,
+            product.Category,
+            product.Barcode,
+            product.SellingPriceKes,
+            product.StockQuantity,
+            product.TracksStock);
 
     private void AddProduct(ProductLookupResult product)
     {
@@ -890,6 +1031,8 @@ public partial class MainWindow : Window
         {
             return;
         }
+
+        CartCountText.Text = $"{_cartLines.Sum(line => line.Quantity)} item(s)";
 
         if (_cartLines.Count == 0)
         {

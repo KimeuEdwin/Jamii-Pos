@@ -7,7 +7,7 @@ using Microsoft.Data.Sqlite;
 
 namespace JamiiPos.App;
 
-public partial class ProductCatalogWindow : Window
+public partial class ProductCatalogWindow : UserControl
 {
     public ProductCatalogWindow()
     {
@@ -47,7 +47,7 @@ public partial class ProductCatalogWindow : Window
 
     private void OpenEditor(CatalogProduct? product)
     {
-        var editor = new ProductEditorWindow(product) { Owner = this };
+        var editor = new ProductEditorWindow(product) { Owner = Window.GetWindow(this) };
         if (editor.ShowDialog() == true)
         {
             RefreshProducts();
