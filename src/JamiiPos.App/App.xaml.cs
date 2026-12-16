@@ -19,6 +19,7 @@ public partial class App : Application
     public static BackupStore Backup { get; private set; } = null!;
     public static ShopSettingsStore ShopSettings { get; private set; } = null!;
     public static SaleCorrectionStore SaleCorrection { get; private set; } = null!;
+    public static SalesDocumentStore SalesDocuments { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -33,6 +34,7 @@ public partial class App : Application
         Backup = new BackupStore(Database);
         ShopSettings = new ShopSettingsStore(Database);
         SaleCorrection = new SaleCorrectionStore(Database);
+        SalesDocuments = new SalesDocumentStore(Database);
         try
         {
             Backup.RunDailyAutomaticBackup();

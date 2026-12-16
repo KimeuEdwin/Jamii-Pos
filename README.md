@@ -14,6 +14,8 @@ The first checkout flow now includes:
 - A manager-only CSV/Excel product importer with preview, row validation, stable-ID/barcode matching, and all-or-nothing database saving.
 - Automatic daily SQLite backup to a manager-chosen folder, plus manual backup and validated restore with a safety copy.
 - A manager-only shop settings screen for the shop name, address, phone and manager-discount threshold.
+- A documents screen for independently issued quotations, proforma invoices and final invoices, with required customer name and phone, item/price snapshots, printing and reprinting.
+- Final invoices post sales and reduce tracked stock when issued. Cash, M-Pesa or other payments can be recorded in full or in parts; only cash received is counted in the drawer on the payment date.
 - Quick-sale buttons for frequently selected products and manager-only full-sale void/return actions that create reversal records, refund cash, and restock tracked products.
 - Product search by name or barcode/ISBN; scanning a matching barcode adds it to the cart.
 - Cart quantity controls, line and sale discounts, and manager PIN approval when the discount exceeds the configured threshold.
@@ -21,7 +23,7 @@ The first checkout flow now includes:
 - A saved receipt with shop details, timestamp, receipt number, items, discounts, totals, cashier, payment and change; print after sale or reprint by receipt number.
 - A 30-product sample catalogue, a local SQLite database, and calculation/checkout tests.
 
-Receipt printing uses the Windows printer driver and its print dialog; install the thermal printer driver and select the correct roll size in Windows first. Physical printing has not been tested in this Mac environment. Use sample data for testing only; this build is not ready for live sales.
+Receipt and document printing use the Windows printer driver and its print dialog. Install the printer driver and choose the correct paper size in Windows first. Physical printing has not been tested in this Mac environment. Final invoices are commercial invoices, not KRA/eTIMS tax invoices. Voiding or returning a final invoice creates an audited correction, restocks items and reverses recorded payments using their original methods. Use sample data for testing only; this build is not ready for live sales.
 
 ## Requirements
 
@@ -57,6 +59,7 @@ On first launch the app creates the local database under `%LOCALAPPDATA%\JamiiBo
 14. Choose **Backup**. Save a backup folder, create a manual backup, or choose a `.db` backup to restore. Restore requires manager approval and a restart.
 15. Choose **Settings**. Enter the exact shop name, Machakos address and phone number, and confirm the discount threshold that requires manager approval.
 16. Add a product using a quick button or use the list, complete a test sale, then choose **Void / return**. Enter the receipt number and required reason. Confirm the correction receipt, cash refund and stock return, and verify the original sale cannot be corrected twice.
+17. Choose **Quotations & invoices**. Create a quotation and a proforma invoice for a customer; confirm they print and do not change stock or the daily sales report. Create a final invoice and verify stock decreases immediately. Record a partial cash payment and a separate M-Pesa/other payment; check the remaining balance and confirm only cash received affects the drawer. Use **Void / return** with the invoice number and a reason; confirm the invoice is marked corrected, stock is restored and recorded payments are reversed using their original methods.
 
 The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 
@@ -65,5 +68,6 @@ The starter data and test PINs are not real shop data. Do not use the sample cat
 - All prices and amounts are stored as whole Kenyan shillings in integer columns.
 - Product and sale records use stable IDs; receipt lines retain product-name and price snapshots.
 - Sale, stock, and payment history tables are designed to retain reversal records rather than deleting sales.
+- Quotations and proforma invoices are stored separately and do not post sales. Final invoices link to the normal sales and stock history; invoice payment dates and users are retained for audit and cash-close calculations.
 - Supplier receipts retain their supplier, invoice/delivery reference and unit cost on the stock movement; a later product price change does not overwrite that receipt history.
 - Database migrations are embedded in `src/JamiiPos.Infrastructure/Database/Migrations` and recorded in `SchemaMigrations`.

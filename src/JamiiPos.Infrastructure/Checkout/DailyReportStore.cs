@@ -26,12 +26,15 @@ public sealed class DailyReportStore
         {
             totals.CommandText = """
                 SELECT
-                    COALESCE(SUM(CASE WHEN DocumentType = 'sale' THEN SubtotalKes ELSE 0 END), 0),
-                    COALESCE(SUM(CASE WHEN DocumentType = 'sale' THEN LineDiscountKes ELSE 0 END), 0),
-                    COALESCE(SUM(CASE WHEN DocumentType = 'sale' THEN SaleDiscountKes ELSE 0 END), 0),
+                    COALESCE(SUM(SubtotalKes), 0),
+                    COALESCE(SUM(CASE WHEN DocumentType = 'sale'
+                        THEN LineDiscountKes ELSE -LineDiscountKes END), 0),
+                    COALESCE(SUM(CASE WHEN DocumentType = 'sale'
+                        THEN SaleDiscountKes ELSE -SaleDiscountKes END), 0),
                     COALESCE(SUM(CASE WHEN DocumentType = 'sale' THEN 1 ELSE 0 END), 0)
                 FROM Sales
-                WHERE BusinessDate = $businessDate;
+                WHERE BusinessDate = $businessDate
+                    AND DocumentType IN ('sale', 'void', 'return');
                 """;
             totals.Parameters.AddWithValue("$businessDate", date);
             using var reader = totals.ExecuteReader();
@@ -53,9 +56,9 @@ public sealed class DailyReportStore
                 JOIN Sales s ON s.SaleId = sl.SaleId
                 JOIN Products p ON p.ProductId = sl.ProductId
                 WHERE s.BusinessDate = $businessDate
-                    AND s.DocumentType = 'sale'
-                    AND sl.Quantity > 0
+                    AND s.DocumentType IN ('sale', 'void', 'return')
                 GROUP BY p.Category
+                HAVING SUM(sl.LineTotalKes) != 0
                 ORDER BY SUM(sl.LineTotalKes) DESC, p.Category;
                 """;
             categories.Parameters.AddWithValue("$businessDate", date);
@@ -77,9 +80,9 @@ public sealed class DailyReportStore
                 FROM SaleLines sl
                 JOIN Sales s ON s.SaleId = sl.SaleId
                 WHERE s.BusinessDate = $businessDate
-                    AND s.DocumentType = 'sale'
-                    AND sl.Quantity > 0
+                    AND s.DocumentType IN ('sale', 'void', 'return')
                 GROUP BY sl.ProductId, sl.ProductNameSnapshot
+                HAVING SUM(sl.Quantity) > 0
                 ORDER BY SUM(sl.Quantity) DESC, SUM(sl.LineTotalKes) DESC
                 LIMIT 10;
                 """;
@@ -231,7 +234,7 @@ public sealed class DailyReportStore
                 SELECT p.Direction, p.AmountKes, p.ChangeKes
                 FROM Payments p
                 JOIN Sales s ON s.SaleId = p.SaleId
-                WHERE s.BusinessDate = $businessDate
+                WHERE COALESCE(NULLIF(p.BusinessDate, ''), s.BusinessDate) = $businessDate
                     AND p.Method = 'cash';
                 """;
             payments.Parameters.AddWithValue("$businessDate", businessDate);

@@ -161,6 +161,10 @@ public sealed class PosStore
             JOIN Users u ON u.UserId = s.UserId
             JOIN Payments p ON p.SaleId = s.SaleId
             WHERE s.ReceiptNumber = $receiptNumber AND s.DocumentType = 'sale'
+                AND NOT EXISTS (
+                    SELECT 1 FROM SalesDocuments d
+                    WHERE d.SaleId = s.SaleId AND d.DocumentType = 'invoice'
+                )
             ORDER BY p.rowid
             LIMIT 1;
             """;
@@ -409,13 +413,22 @@ public sealed class PosStore
         {
             payment.Transaction = transaction;
             payment.CommandText = """
-                INSERT INTO Payments (PaymentId, SaleId, Method, Direction, AmountKes, ChangeKes)
-                VALUES ($paymentId, $saleId, 'cash', 'in', $amount, $change);
+                INSERT INTO Payments (
+                    PaymentId, SaleId, Method, Direction, AmountKes, ChangeKes,
+                    OccurredUtc, BusinessDate, UserId
+                )
+                VALUES (
+                    $paymentId, $saleId, 'cash', 'in', $amount, $change,
+                    $occurredUtc, $businessDate, $userId
+                );
                 """;
             payment.Parameters.AddWithValue("$paymentId", Guid.NewGuid().ToString("D"));
             payment.Parameters.AddWithValue("$saleId", saleId.ToString("D"));
             payment.Parameters.AddWithValue("$amount", request.CashTenderedKes);
             payment.Parameters.AddWithValue("$change", changeKes);
+            payment.Parameters.AddWithValue("$occurredUtc", now.ToString("O"));
+            payment.Parameters.AddWithValue("$businessDate", businessDate);
+            payment.Parameters.AddWithValue("$userId", request.CashierUserId.ToString("D"));
             payment.ExecuteNonQuery();
         }
 
@@ -540,7 +553,7 @@ public sealed class PosStore
         }
     }
 
-    private static void EnsureManagerPin(
+    internal static void EnsureManagerPin(
         SqliteConnection connection,
         SqliteTransaction transaction,
         Guid userId,

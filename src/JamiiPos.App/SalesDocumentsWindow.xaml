@@ -1,0 +1,131 @@
+<Window x:Class="JamiiPos.App.SalesDocumentsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Quotations and invoices"
+        Width="1200"
+        Height="760"
+        MinWidth="980"
+        MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="White"
+                BorderBrush="{StaticResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,0,0,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right"
+                            Orientation="Horizontal">
+                    <Button Content="+ Quotation"
+                            Click="NewQuotation_Click"
+                            Margin="5,0"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                    <Button Content="+ Proforma invoice"
+                            Click="NewProforma_Click"
+                            Margin="5,0" />
+                    <Button Content="+ Final invoice"
+                            Click="NewInvoice_Click"
+                            Margin="5,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="SearchBox"
+                             Width="310"
+                             ToolTip="Search by document number, customer or phone"
+                             TextChanged="SearchBox_TextChanged" />
+                    <ComboBox x:Name="TypeFilterBox"
+                              Width="180"
+                              Margin="8,0,0,0"
+                              SelectionChanged="TypeFilterBox_SelectionChanged">
+                        <ComboBoxItem Content="All documents" Tag="" IsSelected="True" />
+                        <ComboBoxItem Content="Quotations" Tag="quotation" />
+                        <ComboBoxItem Content="Proforma invoices" Tag="proforma_invoice" />
+                        <ComboBoxItem Content="Final invoices" Tag="invoice" />
+                    </ComboBox>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="{StaticResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="10">
+            <DataGrid x:Name="DocumentsGrid"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserReorderColumns="False"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      RowHeight="48"
+                      MouseDoubleClick="DocumentsGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="DOCUMENT NO."
+                                        Binding="{Binding DocumentNumber}"
+                                        Width="1.25*" />
+                    <DataGridTextColumn Header="TYPE"
+                                        Binding="{Binding TypeLabel}"
+                                        Width="1.2*" />
+                    <DataGridTextColumn Header="STATUS"
+                                        Binding="{Binding StatusLabel}"
+                                        Width="0.8*" />
+                    <DataGridTextColumn Header="DATE"
+                                        Binding="{Binding CreatedUtc, StringFormat='{}{0:dd MMM yyyy}'}"
+                                        Width="*" />
+                    <DataGridTemplateColumn Header="CUSTOMER" Width="1.5*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding CustomerName}"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding CustomerPhone}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource MutedText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="TOTAL"
+                                        Binding="{Binding TotalKes, StringFormat='KES {0:N0}'}"
+                                        Width="1.1*" />
+                    <DataGridTextColumn Header="PAID"
+                                        Binding="{Binding PaidKes, StringFormat='KES {0:N0}'}"
+                                        Width="1.1*" />
+                    <DataGridTextColumn Header="BALANCE"
+                                        Binding="{Binding BalanceKes, StringFormat='KES {0:N0}'}"
+                                        Width="1.1*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="2,10,2,0">
+            <TextBlock x:Name="StatusText"
+                       DockPanel.Dock="Left"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Foreground="{StaticResource MutedText}" />
+            <StackPanel DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                <Button Content="Record payment"
+                        Click="RecordPayment_Click"
+                        Margin="0,0,8,0"
+                        Background="{StaticResource JamiiGreenLight}"
+                        Foreground="{StaticResource JamiiGreen}"
+                        FontWeight="SemiBold" />
+                <Button Content="Print / reprint"
+                        Click="PrintSelected_Click"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

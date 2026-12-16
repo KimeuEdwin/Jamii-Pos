@@ -28,6 +28,8 @@ public sealed class SaleCorrectionStore
             throw new KeyNotFoundException("No completed sale was found with that receipt number.");
         }
 
+        var isInvoice = IsInvoice(connection, transaction, original.SaleId);
+
         if (HasExistingCorrection(connection, transaction, original.SaleId))
         {
             throw new InvalidOperationException("This sale has already been voided or returned.");
@@ -150,21 +152,54 @@ public sealed class SaleCorrectionStore
             }
         }
 
-        using (var refund = connection.CreateCommand())
+        var refundedCashKes = original.TotalKes;
+        if (isInvoice)
         {
-            refund.Transaction = transaction;
-            refund.CommandText = """
-                INSERT INTO Payments (
-                    PaymentId, SaleId, Method, Direction, AmountKes, ChangeKes
-                )
-                VALUES (
-                    $paymentId, $correctionId, 'cash', 'out', $amount, 0
-                );
+            var payments = FindInvoicePayments(connection, transaction, original.SaleId);
+            refundedCashKes = payments
+                .Where(payment => payment.Method == "cash")
+                .Sum(payment => payment.AmountKes);
+            foreach (var payment in payments)
+            {
+                InsertRefundPayment(
+                    connection,
+                    transaction,
+                    correctionId,
+                    request.ManagerUserId,
+                    payment.Method,
+                    payment.AmountKes,
+                    $"Refund for {original.ReceiptNumber}",
+                    now,
+                    businessDate);
+            }
+
+            using var updateDocument = connection.CreateCommand();
+            updateDocument.Transaction = transaction;
+            updateDocument.CommandText = """
+                UPDATE SalesDocuments
+                SET Status = 'corrected'
+                WHERE SaleId = $saleId
+                    AND DocumentType = 'invoice'
+                    AND Status = 'issued';
                 """;
-            refund.Parameters.AddWithValue("$paymentId", Guid.NewGuid().ToString("D"));
-            refund.Parameters.AddWithValue("$correctionId", correctionId.ToString("D"));
-            refund.Parameters.AddWithValue("$amount", original.TotalKes);
-            refund.ExecuteNonQuery();
+            updateDocument.Parameters.AddWithValue("$saleId", original.SaleId.ToString("D"));
+            if (updateDocument.ExecuteNonQuery() != 1)
+            {
+                throw new InvalidOperationException("The invoice is no longer available for correction.");
+            }
+        }
+        else
+        {
+            InsertRefundPayment(
+                connection,
+                transaction,
+                correctionId,
+                request.ManagerUserId,
+                "cash",
+                original.TotalKes,
+                null,
+                now,
+                businessDate);
         }
 
         transaction.Commit();
@@ -173,7 +208,7 @@ public sealed class SaleCorrectionStore
             correctionReceiptNumber,
             original.ReceiptNumber,
             request.Type,
-            original.TotalKes,
+            refundedCashKes,
             restockedItems);
     }
 
@@ -257,6 +292,88 @@ public sealed class SaleCorrectionStore
         return command.ExecuteScalar() is not null;
     }
 
+    private static bool IsInvoice(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        Guid saleId)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT EXISTS(
+                SELECT 1 FROM SalesDocuments
+                WHERE SaleId = $saleId AND DocumentType = 'invoice'
+            );
+            """;
+        command.Parameters.AddWithValue("$saleId", saleId.ToString("D"));
+        return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture) != 0;
+    }
+
+    private static IReadOnlyList<InvoicePayment> FindInvoicePayments(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        Guid saleId)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT Method, SUM(AmountKes - ChangeKes)
+            FROM Payments
+            WHERE SaleId = $saleId AND Direction = 'in'
+            GROUP BY Method;
+            """;
+        command.Parameters.AddWithValue("$saleId", saleId.ToString("D"));
+        var payments = new List<InvoicePayment>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            payments.Add(new InvoicePayment(reader.GetString(0), reader.GetInt64(1)));
+        }
+
+        return payments;
+    }
+
+    private static void InsertRefundPayment(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        Guid correctionId,
+        Guid managerUserId,
+        string method,
+        long amountKes,
+        string? reference,
+        DateTimeOffset occurredUtc,
+        string businessDate)
+    {
+        if (amountKes <= 0)
+        {
+            return;
+        }
+
+        using var refund = connection.CreateCommand();
+        refund.Transaction = transaction;
+        refund.CommandText = """
+            INSERT INTO Payments (
+                PaymentId, SaleId, Method, Direction, AmountKes, ChangeKes,
+                OccurredUtc, BusinessDate, UserId, Reference
+            )
+            VALUES (
+                $paymentId, $correctionId, $method, 'out', $amount, 0,
+                $occurredUtc, $businessDate, $userId, $reference
+            );
+            """;
+        refund.Parameters.AddWithValue("$paymentId", Guid.NewGuid().ToString("D"));
+        refund.Parameters.AddWithValue("$correctionId", correctionId.ToString("D"));
+        refund.Parameters.AddWithValue("$method", method);
+        refund.Parameters.AddWithValue("$amount", amountKes);
+        refund.Parameters.AddWithValue("$occurredUtc", occurredUtc.ToString("O"));
+        refund.Parameters.AddWithValue("$businessDate", businessDate);
+        refund.Parameters.AddWithValue("$userId", managerUserId.ToString("D"));
+        refund.Parameters.AddWithValue(
+            "$reference",
+            string.IsNullOrWhiteSpace(reference) ? DBNull.Value : reference);
+        refund.ExecuteNonQuery();
+    }
+
     private static IReadOnlyList<OriginalLine> FindOriginalLines(
         SqliteConnection connection,
         SqliteTransaction transaction,
@@ -334,4 +451,6 @@ public sealed class SaleCorrectionStore
         long UnitPriceKes,
         long DiscountKes,
         long LineTotalKes);
+
+    private sealed record InvoicePayment(string Method, long AmountKes);
 }

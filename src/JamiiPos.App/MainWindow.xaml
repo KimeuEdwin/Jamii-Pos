@@ -50,6 +50,10 @@
                                 Content="Checkout"
                                 Click="Checkout_Click"
                                 Style="{StaticResource NavigationButtonStyle}" />
+                        <Button x:Name="DocumentsButton"
+                                Content="Quotations &amp; invoices"
+                                Click="Documents_Click"
+                                Style="{StaticResource NavigationButtonStyle}" />
                         <Button x:Name="ProductsButton"
                                 Content="Products"
                                 Click="Products_Click"

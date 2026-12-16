@@ -111,8 +111,8 @@ public partial class MainWindow : Window
             "New sale",
             $"{DateTime.Today:dddd, d MMMM} · Till 01");
         SetActiveNavigation(CheckoutNavButton);
-        SearchResultsList.ItemsSource = null;
         SearchBox.Clear();
+        SearchResultsList.ItemsSource = GetAllProductResults();
         SearchBox.Focus();
         LoadQuickButtons();
         UpdateTotals();
@@ -132,9 +132,28 @@ public partial class MainWindow : Window
         SearchBox.Focus();
     }
 
+    private void Documents_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser is null)
+        {
+            SetStatus("Sign in before creating a document.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before creating a final invoice.");
+            return;
+        }
+
+        new SalesDocumentsWindow(_currentUser) { Owner = this }.ShowDialog();
+        RefreshProductDataViews();
+    }
+
     private void ShowAllProducts_Click(object sender, RoutedEventArgs e)
     {
         SearchBox.Clear();
+        SearchResultsList.ItemsSource = GetAllProductResults();
         SearchBox.Focus();
     }
 
