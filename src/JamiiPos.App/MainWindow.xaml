@@ -219,8 +219,8 @@
                 </Border>
 
                 <Border x:Name="LoginPanel"
-                        Width="460"
-                        Padding="32"
+                        Width="980"
+                        Height="560"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Background="White"
@@ -228,29 +228,301 @@
                         BorderThickness="1"
                         CornerRadius="12"
                         Visibility="Collapsed">
-                    <StackPanel>
-                        <TextBlock Text="Cashier login"
-                                   FontSize="27"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource PrimaryText}" />
-                        <TextBlock Text="Sign in with your till name and PIN."
-                                   FontSize="15"
-                                   Foreground="{StaticResource MutedText}"
-                                   Margin="0,8,0,22" />
-                        <TextBlock Text="Name" FontSize="14" />
-                        <TextBox x:Name="LoginNameBox"
-                                 Margin="0,5,0,14"
-                                 KeyDown="LoginBox_KeyDown" />
-                        <TextBlock Text="PIN" FontSize="14" />
-                        <PasswordBox x:Name="LoginPinBox"
-                                     Margin="0,5,0,18"
-                                     KeyDown="LoginBox_KeyDown" />
-                        <Button Content="Sign in"
-                                Click="Login_Click"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                FontSize="16"
-                                MinHeight="48" />
-                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Background="{StaticResource JamiiGreen}"
+                                CornerRadius="12,0,0,12"
+                                Padding="34,30">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal"
+                                            VerticalAlignment="Top">
+                                    <Border Width="46"
+                                            Height="46"
+                                            CornerRadius="10"
+                                            BorderBrush="#86A99A"
+                                            BorderThickness="1"
+                                            Background="#214A40">
+                                        <TextBlock Text="JB"
+                                                   Foreground="White"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                                        <TextBlock Text="JAMII"
+                                                   Foreground="White"
+                                                   FontSize="21"
+                                                   FontWeight="Bold" />
+                                        <TextBlock Text="BOOKSELLERS"
+                                                   Foreground="#C3D5CC"
+                                                   FontSize="9"
+                                                   FontWeight="SemiBold"
+                                                   Margin="1,0,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Grid Grid.Row="1"
+                                      Width="250"
+                                      Height="220"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center">
+                                    <Ellipse Width="210"
+                                             Height="210"
+                                             Fill="#214A40"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center" />
+                                    <StackPanel Width="190"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Center">
+                                        <Border Background="#24483E"
+                                                BorderBrush="#D5B974"
+                                                BorderThickness="1"
+                                                Padding="4,3"
+                                                Margin="20,0,20,3">
+                                            <TextBlock Text="JAMII BOOKS"
+                                                       Foreground="#F5E7C4"
+                                                       FontSize="9"
+                                                       FontWeight="Bold"
+                                                       TextAlignment="Center" />
+                                        </Border>
+                                        <UniformGrid Columns="8" Height="22">
+                                            <Border Background="#D7AF61" />
+                                            <Border Background="#F4E5BF" />
+                                            <Border Background="#D7AF61" />
+                                            <Border Background="#F4E5BF" />
+                                            <Border Background="#D7AF61" />
+                                            <Border Background="#F4E5BF" />
+                                            <Border Background="#D7AF61" />
+                                            <Border Background="#F4E5BF" />
+                                        </UniformGrid>
+                                        <Grid Height="100" Background="#E8D2A0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="42" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0"
+                                                    BorderBrush="#AD8950"
+                                                    BorderThickness="2"
+                                                    Margin="8,8,5,10"
+                                                    Background="#F2E6C9">
+                                                <StackPanel Orientation="Horizontal"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center">
+                                                    <Border Width="8" Height="32" Background="#557769" Margin="2" />
+                                                    <Border Width="8" Height="25" Background="#B64A3F" Margin="2,9,2,2" />
+                                                    <Border Width="8" Height="30" Background="#D0A34E" Margin="2,4,2,2" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Grid.Column="1"
+                                                    Background="#715439"
+                                                    BorderBrush="#AD8950"
+                                                    BorderThickness="2,0,2,0"
+                                                    Margin="0,23,0,0">
+                                                <Ellipse Width="4"
+                                                         Height="4"
+                                                         Fill="#E8D2A0"
+                                                         HorizontalAlignment="Right"
+                                                         VerticalAlignment="Center"
+                                                         Margin="0,0,4,0" />
+                                            </Border>
+                                            <Border Grid.Column="2"
+                                                    BorderBrush="#AD8950"
+                                                    BorderThickness="2"
+                                                    Margin="5,8,8,10"
+                                                    Background="#F2E6C9">
+                                                <StackPanel Orientation="Horizontal"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center">
+                                                    <Border Width="8" Height="27" Background="#D0A34E" Margin="2,7,2,2" />
+                                                    <Border Width="8" Height="32" Background="#557769" Margin="2" />
+                                                    <Border Width="8" Height="24" Background="#B64A3F" Margin="2,10,2,2" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                    <TextBlock Text="✦"
+                                               Foreground="#D7AF61"
+                                               FontSize="18"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center"
+                                               Margin="16,0,0,0" />
+                                    <TextBlock Text="✦"
+                                               Foreground="#D7AF61"
+                                               FontSize="13"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,18,24" />
+                                </Grid>
+
+                                <StackPanel Grid.Row="2" Margin="0,0,0,4">
+                                    <TextBlock Text="JAMII POINT OF SALE"
+                                               Foreground="#D7AF61"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Text="The bookseller’s till."
+                                               Foreground="#FFFDF5"
+                                               FontSize="29"
+                                               FontWeight="Bold"
+                                               TextAlignment="Center"
+                                               Margin="0,5,0,4" />
+                                    <TextBlock Text="Checkout, stock and daily sales in one place."
+                                               Foreground="#DDE8E2"
+                                               FontSize="12"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Column="1" Margin="34,28">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border HorizontalAlignment="Right"
+                                    Background="#F6F8F5"
+                                    BorderBrush="{StaticResource CardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="18"
+                                    Padding="12,7">
+                                <TextBlock Text="◉  Machakos · Till 01"
+                                           Foreground="{StaticResource JamiiGreen}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold" />
+                            </Border>
+
+                            <StackPanel Grid.Row="1"
+                                        Width="350"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Center">
+                                <Border Width="42"
+                                        Height="42"
+                                        CornerRadius="10"
+                                        Background="{StaticResource JamiiGreenLight}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,0,0,14">
+                                    <TextBlock Text="▣"
+                                               Foreground="{StaticResource JamiiGreen}"
+                                               FontSize="19"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Sign in to the till"
+                                           FontSize="29"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource JamiiGreen}"
+                                           FontFamily="Georgia" />
+                                <TextBlock Text="Enter your till name and PIN to open the workspace."
+                                           FontSize="13"
+                                           Foreground="{StaticResource MutedText}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,5,0,22" />
+
+                                <TextBlock Text="Till name"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryText}" />
+                                <Grid Margin="0,5,0,14">
+                                    <TextBox x:Name="LoginNameBox"
+                                             FontSize="14"
+                                             Padding="12,10"
+                                             BorderBrush="{StaticResource JamiiGreen}"
+                                             BorderThickness="2"
+                                             KeyDown="LoginBox_KeyDown"
+                                             TextChanged="LoginNameBox_TextChanged" />
+                                    <TextBlock x:Name="LoginNamePlaceholder"
+                                               Text="Enter your till name"
+                                               Foreground="#85918A"
+                                               FontSize="14"
+                                               VerticalAlignment="Center"
+                                               Margin="13,0,10,0"
+                                               IsHitTestVisible="False"
+                                               Visibility="Visible" />
+                                </Grid>
+
+                                <TextBlock Text="PIN"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryText}" />
+                                <Grid Margin="0,5,0,16">
+                                    <PasswordBox x:Name="LoginPinBox"
+                                                 FontSize="14"
+                                                 Padding="12,10,58,10"
+                                                 KeyDown="LoginBox_KeyDown"
+                                                 PasswordChanged="LoginPinBox_PasswordChanged" />
+                                    <TextBox x:Name="LoginPinTextBox"
+                                             FontSize="14"
+                                             Padding="12,10,58,10"
+                                             Visibility="Collapsed"
+                                             KeyDown="LoginBox_KeyDown"
+                                             TextChanged="LoginPinTextBox_TextChanged" />
+                                    <TextBlock x:Name="LoginPinPlaceholder"
+                                               Text="Enter your PIN"
+                                               Foreground="#85918A"
+                                               FontSize="14"
+                                               VerticalAlignment="Center"
+                                               Margin="13,0,60,0"
+                                               IsHitTestVisible="False"
+                                               Visibility="Visible" />
+                                    <Button x:Name="ToggleLoginPinButton"
+                                            Content="Show"
+                                            Click="ToggleLoginPinVisibility_Click"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Padding="7,4"
+                                            MinHeight="28"
+                                            FontSize="11"
+                                            Margin="0,0,5,0" />
+                                </Grid>
+
+                                <TextBlock x:Name="LoginErrorText"
+                                           Foreground="{StaticResource JamiiRed}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,8" />
+                                <Button Content="Sign in     →"
+                                        Click="Login_Click"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        FontSize="15"
+                                        MinHeight="46"
+                                        HorizontalContentAlignment="Stretch" />
+                            </StackPanel>
+
+                            <Border Grid.Row="2"
+                                    Background="#F7F6ED"
+                                    BorderBrush="{StaticResource CardBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="OFFLINE-READY"
+                                               Foreground="{StaticResource JamiiGreen}"
+                                               FontSize="10"
+                                               FontWeight="Bold" />
+                                    <TextBlock Text="Your till works locally, even without an internet connection."
+                                               Foreground="{StaticResource MutedText}"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
                 </Border>
 
                 <Grid x:Name="TillPanel" Visibility="Collapsed">

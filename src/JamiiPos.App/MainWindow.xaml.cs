@@ -64,6 +64,10 @@ public partial class MainWindow : Window
         ManagementHost.Content = null;
         ManagementHost.Visibility = Visibility.Collapsed;
         SessionBar.Visibility = Visibility.Collapsed;
+        StatusText.Visibility = Visibility.Collapsed;
+        LoginNameBox.Clear();
+        ClearLoginPin();
+        LoginErrorText.Text = string.Empty;
         LoginNameBox.Focus();
     }
 
@@ -102,6 +106,7 @@ public partial class MainWindow : Window
         NavigationPanel.Visibility = Visibility.Visible;
         MainHeader.Visibility = Visibility.Visible;
         SessionBar.Visibility = Visibility.Visible;
+        StatusText.Visibility = Visibility.Visible;
         SetupPanel.Visibility = Visibility.Collapsed;
         LoginPanel.Visibility = Visibility.Collapsed;
         TillPanel.Visibility = Visibility.Visible;
@@ -200,29 +205,87 @@ public partial class MainWindow : Window
 
     private void Login_Click(object sender, RoutedEventArgs e)
     {
+        LoginErrorText.Text = string.Empty;
         try
         {
             var user = App.Store.Authenticate(LoginNameBox.Text, LoginPinBox.Password);
             if (user is null)
             {
-                SetStatus("The name or PIN is incorrect.");
-                LoginPinBox.Clear();
+                LoginErrorText.Text = "The name or PIN is incorrect.";
+                ClearLoginPin();
                 LoginPinBox.Focus();
                 return;
             }
 
-            LoginPinBox.Clear();
+            ClearLoginPin();
             EnterTill(user);
         }
         catch (ArgumentException exception)
         {
-            SetStatus(exception.Message);
-            LoginPinBox.Clear();
+            LoginErrorText.Text = exception.Message;
+            ClearLoginPin();
         }
         catch (SqliteException exception)
         {
-            SetStatus($"Could not check the login: {exception.Message}");
+            LoginErrorText.Text = $"Could not check the login: {exception.Message}";
         }
+    }
+
+    private void LoginNameBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        LoginNamePlaceholder.Visibility = string.IsNullOrEmpty(LoginNameBox.Text)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    private void LoginPinBox_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        LoginPinPlaceholder.Visibility = string.IsNullOrEmpty(LoginPinBox.Password)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        if (LoginPinTextBox.Text != LoginPinBox.Password)
+        {
+            LoginPinTextBox.Text = LoginPinBox.Password;
+        }
+    }
+
+    private void LoginPinTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        LoginPinPlaceholder.Visibility = string.IsNullOrEmpty(LoginPinTextBox.Text)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        if (LoginPinBox.Password != LoginPinTextBox.Text)
+        {
+            LoginPinBox.Password = LoginPinTextBox.Text;
+        }
+    }
+
+    private void ToggleLoginPinVisibility_Click(object sender, RoutedEventArgs e)
+    {
+        var showPin = LoginPinTextBox.Visibility != Visibility.Visible;
+        LoginPinTextBox.Visibility = showPin ? Visibility.Visible : Visibility.Collapsed;
+        LoginPinBox.Visibility = showPin ? Visibility.Collapsed : Visibility.Visible;
+        ToggleLoginPinButton.Content = showPin ? "Hide" : "Show";
+        if (showPin)
+        {
+            LoginPinTextBox.Text = LoginPinBox.Password;
+            LoginPinTextBox.Focus();
+            LoginPinTextBox.CaretIndex = LoginPinTextBox.Text.Length;
+        }
+        else
+        {
+            LoginPinBox.Focus();
+        }
+    }
+
+    private void ClearLoginPin()
+    {
+        LoginPinBox.Clear();
+        LoginPinTextBox.Clear();
+        LoginPinBox.Visibility = Visibility.Visible;
+        LoginPinTextBox.Visibility = Visibility.Collapsed;
+        LoginPinPlaceholder.Visibility = Visibility.Visible;
+        ToggleLoginPinButton.Content = "Show";
     }
 
     private void LoginBox_KeyDown(object sender, KeyEventArgs e)
@@ -250,7 +313,7 @@ public partial class MainWindow : Window
         ClearSale();
         _currentUser = null;
         ShowLogin();
-        SetStatus("Signed out.");
+        LoginErrorText.Text = "Signed out.";
     }
 
     private void AddUser_Click(object sender, RoutedEventArgs e)
