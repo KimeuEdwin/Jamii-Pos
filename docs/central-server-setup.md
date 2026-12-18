@@ -1,4 +1,4 @@
-# Jamii POS Windows setup guide
+# AKILI POS Windows setup guide
 
 This guide covers a one-computer Windows test, then the live shop setup with
 one central server and cashier computers. The live system keeps the SQLite
@@ -20,9 +20,11 @@ preparation, installation, cashier rollout, operations and go-live checks.
   an open SQLite database, and do not put the live database in a shared network
   folder.
 - When publishing from source, use a Windows computer with the .NET 10 SDK and
-  the Jamii POS repository. Published builds below are self-contained, so the
+  the project source repository. Published builds below are self-contained, so the
   server and tills do not need the .NET runtime installed.
 - Do not expose port 5443 to the public internet.
+- AKILI POS is the product name. Existing executable, database, backup, and
+  Windows service identifiers retain their `JamiiPos` names for compatibility.
 
 ## A. Try the app on one Windows testing computer
 
@@ -74,7 +76,7 @@ the API again and use the same server address.
 ### 1. Back up or prepare the database
 
 If you already have product or sales data, create a backup from the current
-manager app, confirm that it exists and is not empty, and close Jamii POS on
+manager app, confirm that it exists and is not empty, and close AKILI on
 every computer. Copy that backup to the server only after the server database
 folder is ready. Do not overwrite an existing server database without making
 another backup.
@@ -131,7 +133,7 @@ $certificate = New-SelfSignedCertificate `
     -DnsName $serverName `
     -CertStoreLocation 'Cert:\LocalMachine\My' `
     -Type SSLServerAuthentication `
-    -FriendlyName 'Jamii POS Central Server'
+    -FriendlyName 'AKILI POS Central Server'
 
 Export-Certificate `
     -Cert $certificate `
@@ -166,7 +168,7 @@ Import-Certificate `
 ```
 
 Always connect by the server's computer name, for example
-`https://JAMII-SERVER:5443`. The name must match the certificate. Connecting by
+`https://AKILI-SERVER:5443`. The name must match the certificate. Connecting by
 IP address or by a different alias will usually fail certificate validation.
 
 ### 4. Allow the server through the private Windows firewall
@@ -176,7 +178,7 @@ settings. Then, in elevated PowerShell on the server:
 
 ```powershell
 New-NetFirewallRule `
-    -DisplayName 'Jamii POS Central Server' `
+    -DisplayName 'AKILI POS Central Server' `
     -Direction Inbound `
     -Protocol TCP `
     -LocalPort 5443 `
@@ -200,7 +202,7 @@ if (-not (Test-Path $serverExe)) {
 
 New-Service `
     -Name 'JamiiPosCentral' `
-    -DisplayName 'Jamii POS Central Server' `
+    -DisplayName 'AKILI POS Central Server' `
     -BinaryPathName "`"$serverExe`"" `
     -StartupType Automatic
 
@@ -208,8 +210,15 @@ Start-Service -Name 'JamiiPosCentral'
 Get-Service -Name 'JamiiPosCentral'
 ```
 
+For an already installed service, keep its internal name and update only the
+display name in elevated PowerShell:
+
+```powershell
+Set-Service -Name 'JamiiPosCentral' -DisplayName 'AKILI POS Central Server'
+```
+
 If the service cannot read the certificate's private key, open `certlm.msc`,
-find the Jamii POS certificate under **Personal → Certificates**, right-click
+find the AKILI certificate under **Personal → Certificates**, right-click
 it, choose **All Tasks → Manage Private Keys**, and give `SYSTEM` read access.
 
 Verify the server locally using the same computer name that is on the
@@ -228,7 +237,7 @@ connecting tills.
 
 ### 6. Open the manager app on the server and create users
 
-Sign in to Windows as the manager/admin account that will use Jamii POS, then
+Sign in to Windows as the manager/admin account that will use AKILI, then
 open PowerShell and run:
 
 ```powershell
@@ -257,8 +266,12 @@ Repeat these steps on every cashier computer:
 4. Run `C:\JamiiBooksellers\TillApp\JamiiPos.App.exe` normally (without
    `--server-local`).
 5. At **Connect to the shop server**, enter the actual server computer name,
-   for example `https://JAMII-SERVER:5443`, and click **Connect**. The address
+   for example `https://AKILI-SERVER:5443`, and click **Connect**. The address
    is remembered for that Windows user.
+
+The app's suggested address is `https://akili-pos-server:5443`. Change the
+hostname if the server uses a different Windows computer name; it must match
+the name on the server certificate.
 6. Sign in with the cashier name and PIN created by the manager on the server.
 
 Cashier computers do not create or use their own product/sales database. If the
@@ -309,7 +322,7 @@ returns. After a server restart, cashiers sign in again.
 
 The development API listens on local port 5080. Keep it running and enter
 `http://localhost:5080` at the till connection screen. Do not use
-`https://jamii-pos-server:5443` for this local test. In the VM,
+`https://akili-pos-server:5443` for this local test. In the VM,
 `localhost` means the Windows VM itself.
 
 ### “Cannot reach the POS server” on a shop cashier computer
@@ -317,10 +330,10 @@ The development API listens on local port 5080. Keep it running and enter
 On the cashier computer, test the network path:
 
 ```powershell
-Test-NetConnection JAMII-SERVER -Port 5443
+Test-NetConnection AKILI-SERVER -Port 5443
 ```
 
-Replace `JAMII-SERVER` with the actual Windows server name. If the name does
+Replace `AKILI-SERVER` with the actual Windows server name. If the name does
 not resolve, check that both computers are on the same shop network and use
 the right server computer name. If `TcpTestSucceeded` is false, check that the
 server service is running and the private firewall rule is enabled.

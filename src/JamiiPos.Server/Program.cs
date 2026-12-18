@@ -15,7 +15,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<PosApiExceptionHandler>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-builder.Services.AddWindowsService(options => options.ServiceName = "Jamii POS Central Server");
+builder.Services.AddWindowsService(options => options.ServiceName = "JamiiPosCentral");
 
 var databasePath = builder.Configuration["JAMII_POS_DATABASE_PATH"]
     ?? Environment.GetEnvironmentVariable("JAMII_POS_DATABASE_PATH");

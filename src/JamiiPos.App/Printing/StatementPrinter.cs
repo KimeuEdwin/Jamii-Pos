@@ -205,7 +205,7 @@ public static class StatementPrinter
         document.ColumnWidth = Math.Max(100, printDialog.PrintableAreaWidth - 60);
         printDialog.PrintDocument(
             ((IDocumentPaginatorSource)document).DocumentPaginator,
-            document.Tag?.ToString() ?? "Jamii POS statement");
+            document.Tag?.ToString() ?? "AKILI POS statement");
         return true;
     }
 

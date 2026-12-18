@@ -1,6 +1,6 @@
-# Jamii POS real deployment runbook
+# AKILI POS real deployment runbook
 
-This runbook is for installing Jamii POS at the shop: one always-on server
+This runbook is for installing AKILI POS at the shop: one always-on server
 computer, one central database on that computer, and the five cashier
 computers. It is not the one-computer VM demo. Follow the sections in order
 and complete the go-live checklist before accepting real sales.
@@ -17,7 +17,7 @@ and complete the go-live checklist before accepting real sales.
 - This release does not submit KRA/eTIMS invoices, integrate with M-Pesa, or
   sync with the online store. Confirm your tax invoicing and payment
   requirements with your accountant/IT support before going live. Do not treat
-  Jamii POS commercial invoices as eTIMS invoices.
+  AKILI commercial invoices as eTIMS invoices.
 - Run all acceptance tests on a separate test database or test installation
   first. Sales and correction entries are permanent audit records.
 
@@ -42,7 +42,7 @@ and complete the go-live checklist before accepting real sales.
 ## 2. Prepare and validate the release
 
 Do this on a Windows 10/11 64-bit build computer with the .NET 10 SDK and the
-updated Jamii POS repository. The server and tills do not need the .NET SDK
+updated project source repository. The server and tills do not need the .NET SDK
 because the published applications are self-contained.
 
 From PowerShell in the repository folder (the folder containing
@@ -78,14 +78,14 @@ release folder copied to cashier computers.
 
 ## 3. Back up existing shop data
 
-If Jamii POS already contains products or transactions:
+If the current system already contains products or transactions:
 
 1. Sign in as manager on the computer that currently has the correct data.
 2. Open **Backups**, create a manual backup, and confirm the file exists and
    has a non-zero size.
 3. Copy the backup to the server using a trusted removable drive or secure
    transfer.
-4. Close Jamii POS on every computer before copying or replacing any database.
+4. Close AKILI on every computer before copying or replacing any database.
 
 Do not copy an open database file. Do not overwrite an existing server
 database without first making a separate backup.
@@ -137,7 +137,7 @@ $certificate = New-SelfSignedCertificate `
     -DnsName $serverName `
     -CertStoreLocation 'Cert:\LocalMachine\My' `
     -Type SSLServerAuthentication `
-    -FriendlyName 'Jamii POS Central Server'
+    -FriendlyName 'AKILI POS Central Server'
 
 Export-Certificate `
     -Cert $certificate `
@@ -175,7 +175,7 @@ PowerShell on the server, allow only the local subnet to connect:
 
 ```powershell
 New-NetFirewallRule `
-    -DisplayName 'Jamii POS Central Server' `
+    -DisplayName 'AKILI POS Central Server' `
     -Direction Inbound `
     -Protocol TCP `
     -LocalPort 5443 `
@@ -198,12 +198,19 @@ if (-not (Test-Path $serverExe)) {
 
 New-Service `
     -Name 'JamiiPosCentral' `
-    -DisplayName 'Jamii POS Central Server' `
+    -DisplayName 'AKILI POS Central Server' `
     -BinaryPathName "`"$serverExe`"" `
     -StartupType Automatic
 
 Start-Service -Name 'JamiiPosCentral'
 Get-Service -Name 'JamiiPosCentral'
+```
+
+The service's internal name stays `JamiiPosCentral` for compatibility. If
+updating an existing installation, change its displayed name with:
+
+```powershell
+Set-Service -Name 'JamiiPosCentral' -DisplayName 'AKILI POS Central Server'
 ```
 
 The service should show `Running`. It creates or migrates the database at the
@@ -217,7 +224,7 @@ Invoke-RestMethod "https://$serverName`:5443/health"
 
 The port test should show `TcpTestSucceeded: True`; the health response should
 show `status: ok`. If the service cannot access the certificate private key,
-open `certlm.msc`, locate the Jamii POS certificate under **Personal →
+open `certlm.msc`, locate the AKILI certificate under **Personal →
 Certificates**, right-click it, select **All Tasks → Manage Private Keys**, and
 grant `SYSTEM` read permission.
 
@@ -317,8 +324,12 @@ Repeat this section on all five sales computers:
    `C:\JamiiBooksellers\TillApp\JamiiPos.App.exe` normally. Do **not** add the
    `--server-local` argument on a cashier computer.
 5. At the connection screen, enter the server name from the certificate, for
-   example `https://JAMII-SERVER:5443`. The server address is saved per
+   example `https://AKILI-SERVER:5443`. The server address is saved per
    Windows user.
+
+The app's suggested address is `https://akili-pos-server:5443`. Change the
+hostname if the server uses a different Windows computer name; it must match
+the name on the server certificate.
 6. Sign in with the cashier account created by the manager.
 7. Repeat printer setup and print a test receipt on each till.
 
@@ -326,11 +337,11 @@ From each cashier computer, an administrator or IT support person can test
 network access with:
 
 ```powershell
-Test-NetConnection JAMII-SERVER -Port 5443
-Invoke-RestMethod 'https://JAMII-SERVER:5443/health'
+Test-NetConnection AKILI-SERVER -Port 5443
+Invoke-RestMethod 'https://AKILI-SERVER:5443/health'
 ```
 
-Replace `JAMII-SERVER` with the actual server computer name. Do not substitute
+Replace `AKILI-SERVER` with the actual server computer name. Do not substitute
 an IP address or a different alias unless that name is also included in the
 server certificate and DNS.
 
@@ -408,8 +419,8 @@ release version and location of the protected backup.
 ### Connection screen says it cannot reach the server
 
 On a live cashier computer, use the actual server certificate name and port:
-`https://JAMII-SERVER:5443`. Confirm the service is running, both computers
-are on the shop LAN, and `Test-NetConnection JAMII-SERVER -Port 5443` succeeds.
+`https://AKILI-SERVER:5443`. Confirm the service is running, both computers
+are on the shop LAN, and `Test-NetConnection AKILI-SERVER -Port 5443` succeeds.
 
 For the one-computer VM development test only, start the API in Development
 and use `http://localhost:5080`; `localhost` means the same Windows computer.

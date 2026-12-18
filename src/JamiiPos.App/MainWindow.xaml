@@ -1,7 +1,7 @@
 <Window x:Class="JamiiPos.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Jamii Booksellers POS"
+        Title="AKILI POS | Jamii Booksellers Limited"
         Width="1366"
         Height="860"
         MinWidth="1080"
@@ -27,11 +27,11 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="20,22,18,24">
-                    <TextBlock Text="JAMII"
+                    <TextBlock Text="AKILI"
                                Foreground="White"
                                FontSize="23"
                                FontWeight="Bold" />
-                    <TextBlock Text="BOOKSELLERS"
+                    <TextBlock Text="BY JAMII BOOKSELLERS"
                                Foreground="#C3D5CC"
                                FontSize="10"
                                FontWeight="SemiBold"
@@ -270,21 +270,21 @@
                                             BorderBrush="#86A99A"
                                             BorderThickness="1"
                                             Background="#214A40">
-                                        <TextBlock Text="JB"
+                                        <TextBlock Text="A"
                                                    Foreground="White"
-                                                   FontSize="14"
+                                                   FontSize="18"
                                                    FontWeight="Bold"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
-                                        <TextBlock Text="JAMII"
+                                        <TextBlock Text="AKILI"
                                                    Foreground="White"
                                                    FontSize="21"
                                                    FontWeight="Bold" />
-                                        <TextBlock Text="BOOKSELLERS"
+                                        <TextBlock Text="BY JAMII BOOKSELLERS"
                                                    Foreground="#C3D5CC"
-                                                   FontSize="9"
+                                                   FontSize="8"
                                                    FontWeight="SemiBold"
                                                    Margin="1,0,0,0" />
                                     </StackPanel>
@@ -385,7 +385,7 @@
                                 </Grid>
 
                                 <StackPanel Grid.Row="2" Margin="0,0,0,4">
-                                    <TextBlock Text="JAMII POINT OF SALE"
+                                    <TextBlock Text="AKILI POINT OF SALE"
                                                Foreground="#D7AF61"
                                                FontSize="10"
                                                FontWeight="Bold"
@@ -919,7 +919,7 @@
                     BorderBrush="{StaticResource CardBorder}"
                     BorderThickness="0,1,0,0"
                     Padding="16,7">
-                <TextBlock Text="© 2026 Jamii Booksellers Limited  |  Developed by: Edwin Kimeu"
+                <TextBlock Text="AKILI POS  |  © 2026 Jamii Booksellers Limited  |  Developed by: Edwin Kimeu"
                            FontSize="11"
                            Foreground="{StaticResource MutedText}"
                            HorizontalAlignment="Center"

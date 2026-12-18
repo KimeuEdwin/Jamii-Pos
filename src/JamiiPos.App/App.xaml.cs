@@ -125,7 +125,7 @@ public partial class App : Application
     {
         if (!File.Exists(ClientSettingsPath))
         {
-            return "https://jamii-pos-server:5443";
+            return "https://akili-pos-server:5443";
         }
 
         try
@@ -133,16 +133,16 @@ public partial class App : Application
             var settings = JsonSerializer.Deserialize<ClientSettings>(
                 File.ReadAllText(ClientSettingsPath));
             return string.IsNullOrWhiteSpace(settings?.ServerAddress)
-                ? "https://jamii-pos-server:5443"
+                ? "https://akili-pos-server:5443"
                 : settings.ServerAddress;
         }
         catch (JsonException)
         {
-            return "https://jamii-pos-server:5443";
+            return "https://akili-pos-server:5443";
         }
         catch (IOException)
         {
-            return "https://jamii-pos-server:5443";
+            return "https://akili-pos-server:5443";
         }
     }
 

@@ -99,8 +99,8 @@ public partial class BackupWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose Jamii POS backup",
-            Filter = "Jamii POS database (*.db)|*.db|All files (*.*)|*.*",
+            Title = "Choose AKILI POS backup",
+            Filter = "AKILI POS database (*.db)|*.db|All files (*.*)|*.*",
             CheckFileExists = true
         };
         if (dialog.ShowDialog(this) != true)
@@ -125,10 +125,10 @@ public partial class BackupWindow : Window
         {
             App.Backup.RestoreFromBackup(_manager.UserId, dialog.FileName);
             StatusText.Text =
-                "Restore completed. Close and restart Jamii POS before continuing.";
+                "Restore completed. Close and restart AKILI before continuing.";
             MessageBox.Show(
                 this,
-                "Restore completed. Close and restart Jamii POS now.",
+                "Restore completed. Close and restart AKILI now.",
                 "Restore complete",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);

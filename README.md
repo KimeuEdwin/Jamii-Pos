@@ -1,6 +1,8 @@
-# Jamii Booksellers POS
+# AKILI POS
 
-A Windows point-of-sale system for Jamii Booksellers Limited. Cashier terminals connect to a central POS service on the shop network; the SQLite database stays on the server computer.
+AKILI is the Windows point-of-sale system for Jamii Booksellers Limited.
+Cashier terminals connect to a central POS service on the shop network; the
+SQLite database stays on the server computer.
 
 ## Current capabilities
 

@@ -1,5 +1,5 @@
 # POST examples create real sale, invoice, and payment records. Run them only against a disposable test database.
-@baseUrl = https://jamii-pos-server:5443
+@baseUrl = https://akili-pos-server:5443
 @cashierName = Cashier
 @cashierPin = REPLACE_WITH_CASHIER_PIN
 @managerName = Manager
