@@ -22,6 +22,8 @@ public partial class App : Application
     public static StockAdjustmentStore StockAdjustment { get; private set; } = null!;
     public static DailyReportStore DailyReport { get; private set; } = null!;
     public static CashBankingStore CashBankings { get; private set; } = null!;
+    public static CustomerDirectoryStore Customers { get; private set; } = null!;
+    public static FinancialStatementStore FinancialStatements { get; private set; } = null!;
     public static ProductImportStore ProductImport { get; private set; } = null!;
     public static BackupStore Backup { get; private set; } = null!;
     public static SupplierStore Suppliers { get; private set; } = null!;
@@ -33,6 +35,12 @@ public partial class App : Application
     public static CustomerInvoiceNoteStore CustomerInvoiceNotes { get; private set; } = null!;
     public static CentralPosClient? RemoteClient { get; private set; }
     public static bool IsCentralClient { get; private set; }
+
+    public static IReadOnlyList<CustomerRecord> FindCustomers(string? query = null) =>
+        IsCentralClient
+            ? RemoteClient?.FindCustomers(query)
+                ?? throw new InvalidOperationException("The central POS server is not connected.")
+            : Customers.Find(query);
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -97,6 +105,8 @@ public partial class App : Application
         StockAdjustment = new StockAdjustmentStore(Database);
         DailyReport = new DailyReportStore(Database);
         CashBankings = new CashBankingStore(Database);
+        Customers = new CustomerDirectoryStore(Database);
+        FinancialStatements = new FinancialStatementStore(Database);
         ProductImport = new ProductImportStore(Database);
         Backup = new BackupStore(Database);
         Suppliers = new SupplierStore(Database);

@@ -174,6 +174,17 @@ public sealed class CentralPosClient :
     public SalesDocumentSnapshot Create(CreateSalesDocumentRequest request) =>
         SendJson<SalesDocumentSnapshot>(HttpMethod.Post, "api/documents", request);
 
+    public IReadOnlyList<CustomerRecord> FindCustomers(string? query = null, int limit = 1000)
+    {
+        var path = $"api/customers?limit={limit}";
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            path += $"&query={Uri.EscapeDataString(query)}";
+        }
+
+        return SendJson<List<CustomerRecord>>(HttpMethod.Get, path);
+    }
+
     public IReadOnlyList<SalesDocumentSnapshot> FindDocuments(
         string? query = null,
         SalesDocumentType? type = null,

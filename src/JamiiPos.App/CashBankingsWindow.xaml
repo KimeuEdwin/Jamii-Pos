@@ -23,10 +23,14 @@
                 Padding="16"
                 Margin="0,0,0,12">
             <DockPanel>
-                <Button Content="+ Record banking"
-                        DockPanel.Dock="Right"
-                        Click="RecordBanking_Click"
-                        Style="{StaticResource PrimaryButtonStyle}" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Manage bank accounts"
+                            Click="ManageAccounts_Click"
+                            Margin="0,0,8,0" />
+                    <Button Content="+ Record banking"
+                            Click="RecordBanking_Click"
+                            Style="{StaticResource PrimaryButtonStyle}" />
+                </StackPanel>
                 <StackPanel>
                     <TextBlock Text="Banking register"
                                FontSize="20"

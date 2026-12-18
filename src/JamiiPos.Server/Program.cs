@@ -34,6 +34,7 @@ builder.Services.AddSingleton(database);
 builder.Services.AddSingleton<PosStore>();
 builder.Services.AddSingleton<ProductCatalogStore>();
 builder.Services.AddSingleton<SalesDocumentStore>();
+builder.Services.AddSingleton<CustomerDirectoryStore>();
 builder.Services.AddSingleton<ShopSettingsStore>();
 builder.Services.AddSingleton<BackupStore>();
 builder.Services.AddSingleton<PosSessionStore>();

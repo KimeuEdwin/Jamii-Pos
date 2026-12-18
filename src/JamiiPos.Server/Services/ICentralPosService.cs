@@ -21,5 +21,6 @@ public interface ICentralPosService
         int limit);
     SalesDocumentSnapshot? GetDocument(Guid documentId);
     SalesDocumentSnapshot RecordPayment(PosUser cashier, RecordInvoicePaymentRequest request);
+    IReadOnlyList<CustomerRecord> FindCustomers(string? query, int limit);
     ShopSettings GetShopSettings();
 }

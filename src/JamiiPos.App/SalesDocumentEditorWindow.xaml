@@ -28,10 +28,23 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Margin="0,0,10,0">
-                    <TextBlock Text="Customer name *" FontSize="12" />
-                    <TextBox x:Name="CustomerNameBox" Margin="0,4,0,8" />
+                    <DockPanel>
+                        <Button Content="Select saved customer"
+                                DockPanel.Dock="Right"
+                                Click="SelectCustomer_Click"
+                                Padding="8,3"
+                                Margin="4,0,0,0" />
+                        <TextBlock Text="Customer name *"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBox x:Name="CustomerNameBox"
+                             Margin="0,4,0,8"
+                             TextChanged="CustomerDetails_TextChanged" />
                     <TextBlock Text="Phone *" FontSize="12" />
-                    <TextBox x:Name="CustomerPhoneBox" Margin="0,4,0,0" />
+                    <TextBox x:Name="CustomerPhoneBox"
+                             Margin="0,4,0,0"
+                             TextChanged="CustomerDetails_TextChanged" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="10,0,0,0">
                     <TextBlock Text="Address (optional)" FontSize="12" />

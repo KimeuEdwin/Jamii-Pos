@@ -18,6 +18,8 @@ public partial class SalesDocumentEditorWindow : Window
     private readonly PosUser _user;
     private readonly SalesDocumentType _type;
     private readonly ObservableCollection<CartLineViewModel> _lines = [];
+    private Guid? _selectedCustomerId;
+    private bool _isApplyingCustomerSelection;
 
     public SalesDocumentEditorWindow(PosUser user, SalesDocumentType type)
     {
@@ -38,6 +40,31 @@ public partial class SalesDocumentEditorWindow : Window
 
     public ObservableCollection<CartLineViewModel> Lines { get; }
     public SalesDocumentSnapshot? SavedDocument { get; private set; }
+
+    private void SelectCustomer_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new CustomerPickerWindow { Owner = this };
+        if (picker.ShowDialog() != true || picker.SelectedCustomer is not CustomerRecord customer)
+        {
+            return;
+        }
+
+        _isApplyingCustomerSelection = true;
+        CustomerNameBox.Text = customer.Name;
+        CustomerPhoneBox.Text = customer.Phone;
+        CustomerAddressBox.Text = customer.Address ?? string.Empty;
+        _selectedCustomerId = customer.CustomerId;
+        _isApplyingCustomerSelection = false;
+        ErrorText.Text = string.Empty;
+    }
+
+    private void CustomerDetails_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isApplyingCustomerSelection)
+        {
+            _selectedCustomerId = null;
+        }
+    }
 
     private void ProductSearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -245,7 +272,8 @@ public partial class SalesDocumentEditorWindow : Window
                     ? ((ComboBoxItem)PaymentMethodBox.SelectedItem).Content.ToString()
                     : null,
                 managerId,
-                managerPin));
+                managerPin,
+                CustomerId: _selectedCustomerId));
             DialogResult = true;
         }
         catch (ArgumentException exception)

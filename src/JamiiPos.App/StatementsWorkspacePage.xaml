@@ -1,0 +1,176 @@
+<UserControl x:Class="JamiiPos.App.StatementsWorkspacePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <TabControl x:Name="StatementTabs" FontSize="14">
+        <TabItem Header="Customer statements">
+            <Grid Margin="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <WrapPanel Grid.Row="0" Margin="0,0,0,10">
+                    <ComboBox x:Name="CustomerBox"
+                              Width="245"
+                              DisplayMemberPath="DisplayName"
+                              ToolTip="Select a customer"
+                              Margin="0,0,8,6" />
+                    <Button Content="+ Customer"
+                            Click="AddCustomer_Click"
+                            Margin="0,0,12,6" />
+                    <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,4,6" />
+                    <DatePicker x:Name="CustomerFromDatePicker" Width="140" Margin="0,0,8,6" />
+                    <TextBlock Text="To" VerticalAlignment="Center" Margin="0,0,4,6" />
+                    <DatePicker x:Name="CustomerToDatePicker" Width="140" Margin="0,0,8,6" />
+                    <Button Content="Generate"
+                            Click="GenerateCustomer_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,6" />
+                    <Button Content="Print"
+                            Click="PrintCustomer_Click"
+                            Margin="0,0,0,6" />
+                </WrapPanel>
+                <DataGrid x:Name="CustomerEntriesGrid"
+                          Grid.Row="1"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          RowHeight="38">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="DATE" Binding="{Binding EntryDate, StringFormat='{}{0:dd MMM yyyy}'}" Width="1.1*" />
+                        <DataGridTextColumn Header="DOCUMENT" Binding="{Binding DocumentNumber}" Width="1.2*" />
+                        <DataGridTextColumn Header="TYPE" Binding="{Binding EntryType}" Width="1.1*" />
+                        <DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="1.7*" />
+                        <DataGridTextColumn Header="METHOD" Binding="{Binding Method}" Width="0.9*" />
+                        <DataGridTextColumn Header="DEBIT" Binding="{Binding DebitKes, StringFormat='KES {0:N0}'}" Width="1.1*" />
+                        <DataGridTextColumn Header="CREDIT" Binding="{Binding CreditKes, StringFormat='KES {0:N0}'}" Width="1.1*" />
+                        <DataGridTextColumn Header="BALANCE" Binding="{Binding BalanceKes, StringFormat='KES {0:N0}'}" Width="1.2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                    <TextBlock x:Name="CustomerStatementStatusText"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource MutedText}" />
+                    <TextBlock x:Name="CustomerStatementTotalText"
+                               DockPanel.Dock="Right"
+                               FontWeight="Bold"
+                               Margin="12,0,0,0" />
+                </DockPanel>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="Supplier statements">
+            <Grid Margin="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <WrapPanel Grid.Row="0" Margin="0,0,0,10">
+                    <ComboBox x:Name="SupplierBox"
+                              Width="245"
+                              DisplayMemberPath="SupplierName"
+                              ToolTip="Select a supplier"
+                              Margin="0,0,12,6" />
+                    <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,4,6" />
+                    <DatePicker x:Name="SupplierFromDatePicker" Width="140" Margin="0,0,8,6" />
+                    <TextBlock Text="To" VerticalAlignment="Center" Margin="0,0,4,6" />
+                    <DatePicker x:Name="SupplierToDatePicker" Width="140" Margin="0,0,8,6" />
+                    <Button Content="Generate"
+                            Click="GenerateSupplier_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,6" />
+                    <Button Content="Print"
+                            Click="PrintSupplier_Click"
+                            Margin="0,0,0,6" />
+                </WrapPanel>
+                <DataGrid x:Name="SupplierEntriesGrid"
+                          Grid.Row="1"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          RowHeight="38">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="DATE" Binding="{Binding EntryDate, StringFormat='{}{0:dd MMM yyyy}'}" Width="1.1*" />
+                        <DataGridTextColumn Header="DOCUMENT" Binding="{Binding DocumentNumber}" Width="1.2*" />
+                        <DataGridTextColumn Header="TYPE" Binding="{Binding EntryType}" Width="1.1*" />
+                        <DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="1.7*" />
+                        <DataGridTextColumn Header="METHOD" Binding="{Binding Method}" Width="0.9*" />
+                        <DataGridTextColumn Header="DEBIT" Binding="{Binding DebitKes, StringFormat='KES {0:N0}'}" Width="1.1*" />
+                        <DataGridTextColumn Header="CREDIT" Binding="{Binding CreditKes, StringFormat='KES {0:N0}'}" Width="1.1*" />
+                        <DataGridTextColumn Header="BALANCE" Binding="{Binding BalanceKes, StringFormat='KES {0:N0}'}" Width="1.2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                    <TextBlock x:Name="SupplierStatementStatusText"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource MutedText}" />
+                    <TextBlock x:Name="SupplierStatementTotalText"
+                               DockPanel.Dock="Right"
+                               FontWeight="Bold"
+                               Margin="12,0,0,0" />
+                </DockPanel>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="Product statements">
+            <Grid Margin="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <WrapPanel Grid.Row="0" Margin="0,0,0,10">
+                    <ComboBox x:Name="ProductBox"
+                              Width="280"
+                              DisplayMemberPath="Name"
+                              ToolTip="Select a product"
+                              Margin="0,0,12,6" />
+                    <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,4,6" />
+                    <DatePicker x:Name="ProductFromDatePicker" Width="140" Margin="0,0,8,6" />
+                    <TextBlock Text="To" VerticalAlignment="Center" Margin="0,0,4,6" />
+                    <DatePicker x:Name="ProductToDatePicker" Width="140" Margin="0,0,8,6" />
+                    <Button Content="Generate"
+                            Click="GenerateProduct_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,6" />
+                    <Button Content="Print"
+                            Click="PrintProduct_Click"
+                            Margin="0,0,0,6" />
+                </WrapPanel>
+                <DataGrid x:Name="ProductEntriesGrid"
+                          Grid.Row="1"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          RowHeight="38">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="DATE / TIME" Binding="{Binding LocalTime, StringFormat='{}{0:dd MMM yyyy HH:mm}'}" Width="1.3*" />
+                        <DataGridTextColumn Header="LOCATION" Binding="{Binding Location}" Width="0.9*" />
+                        <DataGridTextColumn Header="MOVEMENT" Binding="{Binding MovementLabel}" Width="1.2*" />
+                        <DataGridTextColumn Header="REFERENCE / REASON" Binding="{Binding Description}" Width="1.8*" />
+                        <DataGridTextColumn Header="QTY CHANGE" Binding="{Binding QuantityDelta, StringFormat={}{0:+#;-#;0}}" Width="0.9*" />
+                        <DataGridTextColumn Header="MAIN STORE" Binding="{Binding MainStoreBalance, StringFormat={}{0:N0}}" Width="0.9*" />
+                        <DataGridTextColumn Header="WAREHOUSE" Binding="{Binding WarehouseBalance, StringFormat={}{0:N0}}" Width="0.9*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                    <TextBlock x:Name="ProductStatementStatusText"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource MutedText}" />
+                    <TextBlock x:Name="ProductStatementTotalText"
+                               DockPanel.Dock="Right"
+                               FontWeight="Bold"
+                               Margin="12,0,0,0" />
+                </DockPanel>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</UserControl>

@@ -6,7 +6,8 @@ public sealed record CreateCashBankingRequest(
     string BankAccountLabel,
     long AmountKes,
     string? DepositReference,
-    string? Notes);
+    string? Notes,
+    Guid? BankAccountId = null);
 
 public sealed record CashBankingSnapshot(
     Guid BankingId,

@@ -109,6 +109,10 @@ Content-Type: application/json
 GET {{baseUrl}}/api/documents?query=Test%20Customer&type=Invoice&limit=10
 Authorization: Bearer {{accessToken}}
 
+### Find saved customers for an authenticated cashier
+GET {{baseUrl}}/api/customers?query=Test&limit=20
+Authorization: Bearer {{accessToken}}
+
 ### Get the created invoice
 GET {{baseUrl}}/api/documents/{{documentId}}
 Authorization: Bearer {{accessToken}}

@@ -40,7 +40,13 @@ public partial class CashBankingsWindow : Window
         {
             SelectedDate = BankingDatePicker.SelectedDate ?? DateTime.Today
         };
-        var bankAccountBox = new TextBox();
+        var accountPicker = new ComboBox
+        {
+            ItemsSource = App.CashBankings.FindAccounts(),
+            DisplayMemberPath = nameof(BankAccountRecord.AccountName),
+            MinWidth = 250,
+            SelectedIndex = 0
+        };
         var amountBox = new TextBox();
         var referenceBox = new TextBox();
         var notesBox = new TextBox
@@ -52,7 +58,7 @@ public partial class CashBankingsWindow : Window
         };
         var content = new StackPanel { Margin = new Thickness(22) };
         AddField(content, "Banking date", datePicker);
-        AddField(content, "Bank / account label", bankAccountBox);
+        AddField(content, "Bank / account", accountPicker);
         AddField(content, "Amount deposited (KES)", amountBox);
         AddField(content, "Deposit slip / reference (optional)", referenceBox);
         AddField(content, "Notes (optional)", notesBox);
@@ -107,15 +113,15 @@ public partial class CashBankingsWindow : Window
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(bankAccountBox.Text))
+            if (accountPicker.SelectedItem is not BankAccountRecord account)
             {
-                errorText.Text = "Enter the bank or account label.";
+                errorText.Text = "Add and select an active bank/account first.";
                 return;
             }
 
             if (MessageBox.Show(
                     dialog,
-                    $"Record a deposit of {FormatKes(amountKes)} to {bankAccountBox.Text.Trim()}? "
+                    $"Record a deposit of {FormatKes(amountKes)} to {account.AccountName}? "
                     + "This is a reference-only record: it does not change expected till cash or track a bank balance.",
                     "Confirm banking",
                     MessageBoxButton.YesNo,
@@ -129,10 +135,11 @@ public partial class CashBankingsWindow : Window
                 saved = App.CashBankings.Record(new CreateCashBankingRequest(
                     _manager.UserId,
                     DateOnly.FromDateTime(bankingDate),
-                    bankAccountBox.Text,
+                    account.AccountName,
                     amountKes,
                     referenceBox.Text,
-                    notesBox.Text));
+                    notesBox.Text,
+                    account.BankAccountId));
                 dialog.DialogResult = true;
             }
             catch (ArgumentException exception)
@@ -140,6 +147,10 @@ public partial class CashBankingsWindow : Window
                 errorText.Text = exception.Message;
             }
             catch (UnauthorizedAccessException exception)
+            {
+                errorText.Text = exception.Message;
+            }
+            catch (InvalidOperationException exception)
             {
                 errorText.Text = exception.Message;
             }
@@ -162,6 +173,17 @@ public partial class CashBankingsWindow : Window
             RefreshBankings();
             StatusText.Text = $"Banking {saved.BankingNumber} recorded.";
         }
+    }
+
+    private void ManageAccounts_Click(object sender, RoutedEventArgs e)
+    {
+        if (_manager.Role != PosUserRole.Manager || App.IsCentralClient)
+        {
+            StatusText.Text = "Only a manager on the server computer can manage bank accounts.";
+            return;
+        }
+
+        new ManageBankAccountsWindow(_manager) { Owner = this }.ShowDialog();
     }
 
     private void RefreshBankings()

@@ -100,6 +100,15 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
 
         var now = DateTimeOffset.UtcNow;
         var businessDate = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var customerId = CustomerDirectoryStore.EnsureForInvoice(
+            connection,
+            transaction,
+            request.CustomerId,
+            request.CustomerName,
+            request.CustomerPhone,
+            request.CustomerAddress,
+            request.UserId,
+            now);
         var documentNumber = CreateDocumentNumber(
             connection,
             transaction,
@@ -129,13 +138,13 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
                     DocumentId, DocumentNumber, DocumentType, CreatedUtc, BusinessDate,
                     CreatedByUserId, CustomerName, CustomerPhone, CustomerAddress,
                     DueDate, Notes, SubtotalKes, LineDiscountKes, SaleDiscountKes,
-                    TotalKes, SaleId
+                    TotalKes, SaleId, CustomerId
                 )
                 VALUES (
                     $documentId, $documentNumber, $documentType, $createdUtc, $businessDate,
                     $userId, $customerName, $customerPhone, $customerAddress,
                     $dueDate, $notes, $subtotal, $lineDiscount, $saleDiscount,
-                    $total, $saleId
+                    $total, $saleId, $customerId
                 );
                 """;
             document.Parameters.AddWithValue("$documentId", documentId.ToString("D"));
@@ -160,6 +169,7 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
             document.Parameters.AddWithValue(
                 "$saleId",
                 saleId?.ToString("D") ?? (object)DBNull.Value);
+            document.Parameters.AddWithValue("$customerId", customerId.ToString("D"));
             document.ExecuteNonQuery();
         }
 

@@ -139,6 +139,9 @@ public partial class MainWindow : Window
         DailyReportButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        StatementsButton.Visibility = user.Role == PosUserRole.Manager && !App.IsCentralClient
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         ImportButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -673,6 +676,27 @@ public partial class MainWindow : Window
             $"Today · {DateTime.Today:dddd, d MMMM}");
     }
 
+    private void Statements_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager || App.IsCentralClient)
+        {
+            SetStatus("Statements are available to a manager on the server computer.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before viewing statements.");
+            return;
+        }
+
+        ShowManagementPage(
+            new StatementsWorkspacePage(_currentUser),
+            StatementsButton,
+            "Statements",
+            "Customer, supplier and product history");
+    }
+
     private void ShowManagementPage(
         UserControl page,
         Button navigationButton,
@@ -702,6 +726,7 @@ public partial class MainWindow : Window
             WarehouseButton,
             SuppliersButton,
             DailyReportButton,
+            StatementsButton,
             ReprintReceiptButton,
             ReceiveStockButton,
             ImportButton,

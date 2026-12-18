@@ -79,6 +79,11 @@
                                 Click="DailyReport_Click"
                                 Visibility="Collapsed"
                                 Style="{StaticResource NavigationButtonStyle}" />
+                        <Button x:Name="StatementsButton"
+                                Content="Statements"
+                                Click="Statements_Click"
+                                Visibility="Collapsed"
+                                Style="{StaticResource NavigationButtonStyle}" />
 
                         <TextBlock Text="TOOLS"
                                    Foreground="#91ADA0"

@@ -25,7 +25,8 @@ public sealed record CreateSalesDocumentRequest(
     long InitialPaymentKes,
     string? InitialPaymentMethod,
     Guid? ManagerApproverUserId = null,
-    string? ManagerApproverPin = null);
+    string? ManagerApproverPin = null,
+    Guid? CustomerId = null);
 
 public sealed record RecordInvoicePaymentRequest(
     Guid UserId,

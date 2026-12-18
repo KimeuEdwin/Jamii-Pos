@@ -8,6 +8,7 @@ public sealed class CentralPosService(
     PosStore posStore,
     ProductCatalogStore productCatalogStore,
     SalesDocumentStore salesDocumentStore,
+    CustomerDirectoryStore customerDirectoryStore,
     ShopSettingsStore shopSettingsStore) : ICentralPosService
 {
     public void CheckDatabase() => _ = database.GetProductCount();
@@ -56,6 +57,9 @@ public sealed class CentralPosService(
         PosUser cashier,
         RecordInvoicePaymentRequest request) =>
         salesDocumentStore.RecordPayment(request with { UserId = cashier.UserId });
+
+    public IReadOnlyList<CustomerRecord> FindCustomers(string? query, int limit) =>
+        customerDirectoryStore.Find(query, limit);
 
     public ShopSettings GetShopSettings() =>
         shopSettingsStore.GetSettings();

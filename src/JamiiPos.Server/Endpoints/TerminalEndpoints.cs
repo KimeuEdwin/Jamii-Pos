@@ -193,6 +193,29 @@ public static class TerminalEndpoints
             .Produces<IReadOnlyList<SalesDocumentSnapshot>>();
 
         app.MapGet(
+                "/api/customers",
+                (string? query, int? limit, HttpContext context,
+                    ICentralPosService service, CancellationToken cancellationToken) =>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    _ = GetCashier(context);
+                    var customers = service.FindCustomers(query, limit ?? 1000)
+                        .Select(customer => new CustomerResponse(
+                            customer.CustomerId,
+                            customer.Name,
+                            customer.Phone,
+                            customer.Address,
+                            customer.IsActive))
+                        .ToArray();
+                    return TypedResults.Ok(customers);
+                })
+            .WithName("FindTerminalCustomers")
+            .WithSummary("Find active customers for an authenticated POS terminal")
+            .WithDescription("Returns saved customer details so a cashier can reuse them when creating an invoice.")
+            .Produces<IReadOnlyList<CustomerResponse>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
+        app.MapGet(
                 "/api/documents/{documentId:guid}",
                 Results<Ok<SalesDocumentSnapshot>, NotFound>
                     (Guid documentId, ICentralPosService service) =>
