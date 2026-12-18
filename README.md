@@ -54,7 +54,7 @@ Manager and administration work runs in the WPF app on the server computer:
 dotnet run --project src/JamiiPos.App/JamiiPos.App.csproj -- --server-local
 ```
 
-For Windows service, HTTPS certificate, database migration, and cashier-terminal setup steps, follow [the central server setup guide](./docs/central-server-setup.md). Back up the existing database before the first server launch so the server can be initialized with the shop's data.
+For a real shop installation, follow the [production deployment runbook](./docs/real-deployment-guide.md). For a one-computer VM test and additional Windows setup notes, use [the Windows setup guide](./docs/central-server-setup.md). Back up existing data before first server launch.
 
 ## Try a local sample checkout on Windows
 

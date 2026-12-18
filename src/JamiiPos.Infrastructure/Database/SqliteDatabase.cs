@@ -35,7 +35,7 @@ public sealed class SqliteDatabase
         return new SqliteDatabase(Path.Combine(directory, "JamiiPos.db"));
     }
 
-    public void Initialize()
+    public void Initialize(bool seedSampleProducts = true)
     {
         using var connection = OpenConnection();
         using (var journalMode = connection.CreateCommand())
@@ -56,7 +56,10 @@ public sealed class SqliteDatabase
         }
 
         ApplyEmbeddedMigrations(connection);
-        SampleDataSeeder.SeedProductsIfEmpty(connection);
+        if (seedSampleProducts)
+        {
+            SampleDataSeeder.SeedProductsIfEmpty(connection);
+        }
     }
 
     public int GetProductCount()

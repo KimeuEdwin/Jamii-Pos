@@ -96,7 +96,10 @@ public partial class App : Application
     private static void StartServerLocalApp()
     {
         Database = SqliteDatabase.CreateDefault();
-        Database.Initialize();
+        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        var seedSampleProducts = string.IsNullOrWhiteSpace(environment)
+            || string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase);
+        Database.Initialize(seedSampleProducts);
         var store = new PosStore(Database);
         Store = store;
         ProductCatalog = new ProductCatalogStore(Database);

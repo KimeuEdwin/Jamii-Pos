@@ -28,7 +28,7 @@ if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(databasePa
 var database = string.IsNullOrWhiteSpace(databasePath)
     ? SqliteDatabase.CreateDefault()
     : new SqliteDatabase(databasePath);
-database.Initialize();
+database.Initialize(seedSampleProducts: builder.Environment.IsDevelopment());
 
 builder.Services.AddSingleton(database);
 builder.Services.AddSingleton<PosStore>();
