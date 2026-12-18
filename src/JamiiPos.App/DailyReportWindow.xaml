@@ -10,10 +10,15 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
-            <Button Content="Refresh"
-                    DockPanel.Dock="Right"
-                    Click="Refresh_Click"
-                    Padding="13,8" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Bankings"
+                        Click="Bankings_Click"
+                        Padding="13,8"
+                        Margin="0,0,8,0" />
+                <Button Content="Refresh"
+                        Click="Refresh_Click"
+                        Padding="13,8" />
+            </StackPanel>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="Business date"
                            FontSize="13"

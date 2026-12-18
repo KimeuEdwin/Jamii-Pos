@@ -21,6 +21,7 @@ public partial class App : Application
     public static WarehouseInventoryStore WarehouseInventory { get; private set; } = null!;
     public static StockAdjustmentStore StockAdjustment { get; private set; } = null!;
     public static DailyReportStore DailyReport { get; private set; } = null!;
+    public static CashBankingStore CashBankings { get; private set; } = null!;
     public static ProductImportStore ProductImport { get; private set; } = null!;
     public static BackupStore Backup { get; private set; } = null!;
     public static SupplierStore Suppliers { get; private set; } = null!;
@@ -95,6 +96,7 @@ public partial class App : Application
         WarehouseInventory = new WarehouseInventoryStore(Database);
         StockAdjustment = new StockAdjustmentStore(Database);
         DailyReport = new DailyReportStore(Database);
+        CashBankings = new CashBankingStore(Database);
         ProductImport = new ProductImportStore(Database);
         Backup = new BackupStore(Database);
         Suppliers = new SupplierStore(Database);

@@ -29,6 +29,21 @@ public partial class DailyReportWindow : UserControl
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshReport();
 
+    private void Bankings_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.IsCentralClient)
+        {
+            StatusText.Text = "Bankings are managed by a manager on the server computer.";
+            return;
+        }
+
+        var bankingDate = BusinessDatePicker.SelectedDate ?? DateTime.Today;
+        new CashBankingsWindow(_manager, DateOnly.FromDateTime(bankingDate))
+        {
+            Owner = Window.GetWindow(this)
+        }.ShowDialog();
+    }
+
     private void CashInput_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_report is null)

@@ -14,6 +14,7 @@ The first checkout flow now includes:
 - Printable supplier Goods Return Notes with product quantities, return reason, supplier reference and estimated value. Posting a note after the goods leave deducts Warehouse stock once and records the manager; any supplier credit or debit is entered separately in Supplier accounts.
 - A manager-only stock-control screen showing products at or below reorder level, plus adjustments for damaged/lost goods, stock-count corrections, and other reasoned changes.
 - A manager-only daily report and end-of-day cash close showing gross/net sales, sale count, category totals, top-selling items, opening float, expected cash, counted cash and the difference.
+- A manager-only banking register for recording cash deposits with their date, bank/account label, amount, deposit reference and recorder. It is a history register only: it does not change expected till cash or track bank balances.
 - A manager-only CSV/Excel product importer with preview, row validation, stable-ID/barcode matching, and all-or-nothing database saving.
 - Automatic daily SQLite backup by the running central server service when a manager-chosen folder is configured, plus manual backup and validated restore with a safety copy.
 - A manager-only shop settings screen for the shop name, address, phone and manager-discount threshold.
@@ -83,6 +84,7 @@ dotnet run --project src/JamiiPos.App/JamiiPos.App.csproj -- --server-local
 20. Open **Goods return notes** → **New return note**. Choose the supplier, give a reason, add the items and quantities from Warehouse, and save/print the draft. Post it only after the goods have physically left; posting reduces Warehouse stock and cannot be undone. The value is an estimate based on recorded buying cost.
 21. Open a final invoice and choose **Credit / debit notes**. Issue a credit note to reduce the invoice balance or issue a debit note to increase it. Enter the note amount and reason; for a credit note, enter returned item quantities separately if goods physically came back. A credit that exceeds the unpaid balance records the excess as a refund using the selected payment method. Print or reprint notes from this screen.
 22. In **Suppliers & orders** → **Supplier accounts**, select a supplier to view its ledger. Record supplier bills, payments, or supplier-issued credit/debit notes. Bills are account entries only and do not receive stock; use a purchase-order receipt or stock-receiving screen for goods. Cash payments reduce expected drawer cash; M-Pesa and bank transfers do not. Supplier accounts start at zero, so enter existing unpaid bills as starting bill entries.
+23. In **Daily report** → **Bankings**, record a deposit date, bank/account label, amount and optional deposit reference. Review the date-filtered register and total. This is for record-keeping only and does not change the expected drawer cash or calculate a bank balance.
 
 The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 
@@ -94,5 +96,6 @@ The starter data and test PINs are not real shop data. Do not use the sample cat
 - Quotations and proforma invoices are stored separately and do not post sales. Final invoices link to the normal sales and stock history; invoice payment dates and users are retained for audit and cash-close calculations.
 - Supplier receipts retain their supplier, invoice/delivery reference and unit cost on the stock movement; a later product price change does not overwrite that receipt history.
 - Customer invoice notes, supplier bills/payments/notes and supplier cash outflows are separate, permanent account records. Customer credits and debits change only their linked invoice balance; supplier balances are the sum of bills and debit notes minus credit notes and payments. Purchase orders are not supplier bills.
+- Cash bankings are permanent reference records only. They are intentionally excluded from sales, supplier balances and expected till cash; bank account balances are not tracked.
 - Supplier account opening balances are not loaded automatically; the selected starting workflow is to begin at zero and enter outstanding supplier bills. Customer credit-note amounts are entered by the manager; returned quantities are recorded separately and restocked to Main Store.
 - Database migrations are embedded in `src/JamiiPos.Infrastructure/Database/Migrations` and recorded in `SchemaMigrations`.

@@ -1,0 +1,104 @@
+<Window x:Class="JamiiPos.App.CashBankingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bankings"
+        Width="1050"
+        Height="650"
+        MinWidth="850"
+        MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="White"
+                BorderBrush="{StaticResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16"
+                Margin="0,0,0,12">
+            <DockPanel>
+                <Button Content="+ Record banking"
+                        DockPanel.Dock="Right"
+                        Click="RecordBanking_Click"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+                <StackPanel>
+                    <TextBlock Text="Banking register"
+                               FontSize="20"
+                               FontWeight="Bold" />
+                    <TextBlock Text="Record deposits for reference only. They do not change expected till cash or track a bank balance."
+                               FontSize="12"
+                               Foreground="{StaticResource MutedText}"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,8" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Banking date"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <DatePicker x:Name="BankingDatePicker"
+                                    Width="170"
+                                    SelectedDateChanged="BankingDatePicker_SelectedDateChanged" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="{StaticResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="10">
+            <DataGrid x:Name="BankingsGrid"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserReorderColumns="False"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      RowHeight="44">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="RECORD NO."
+                                        Binding="{Binding BankingNumber}"
+                                        Width="1.2*" />
+                    <DataGridTextColumn Header="BANK / ACCOUNT"
+                                        Binding="{Binding BankAccountLabel}"
+                                        Width="1.6*" />
+                    <DataGridTextColumn Header="AMOUNT"
+                                        Binding="{Binding AmountKes, StringFormat='KES {0:N0}'}"
+                                        Width="1.1*" />
+                    <DataGridTextColumn Header="DEPOSIT REF."
+                                        Binding="{Binding DepositReference}"
+                                        Width="1.2*" />
+                    <DataGridTextColumn Header="RECORDED"
+                                        Binding="{Binding EnteredUtc, StringFormat='{}{0:dd MMM yyyy HH:mm}'}"
+                                        Width="1.3*" />
+                    <DataGridTextColumn Header="RECORDED BY"
+                                        Binding="{Binding RecordedByName}"
+                                        Width="1.2*" />
+                    <DataGridTextColumn Header="NOTES"
+                                        Binding="{Binding Notes}"
+                                        Width="1.5*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="2,10,2,0">
+            <TextBlock x:Name="StatusText"
+                       DockPanel.Dock="Left"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Foreground="{StaticResource MutedText}" />
+            <TextBlock x:Name="TotalBankedText"
+                       DockPanel.Dock="Right"
+                       FontSize="14"
+                       FontWeight="Bold"
+                       Margin="8,0" />
+        </DockPanel>
+    </Grid>
+</Window>
