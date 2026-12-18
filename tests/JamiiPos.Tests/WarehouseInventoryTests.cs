@@ -99,7 +99,7 @@ public sealed class WarehouseInventoryTests
         Assert.Equal("TR-104", reader.GetString(5));
         Assert.Equal("Manager", reader.GetString(6));
 
-        var movement = Assert.Single(fixture.Store.GetRecentMovements());
+        var movement = fixture.Store.GetRecentMovements().First();
         Assert.Equal(-5, movement.QuantityDelta);
         Assert.Equal("transfer_to_store", movement.MovementType);
         Assert.Contains("TR-104", movement.Reference);

@@ -73,7 +73,7 @@ public sealed class WarehouseInventoryStore
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT m.WarehouseMovementId, p.Name, m.OccurredUtc, m.QuantityDelta,
-                m.MovementType, s.Name, COALESCE(m.SupplierReference, m.Reason, t.Reference),
+                m.MovementType, s.Name, COALESCE(m.SupplierReference, t.Reference, m.Reason),
                 u.DisplayName
             FROM WarehouseMovements m
             JOIN Products p ON p.ProductId = m.ProductId
