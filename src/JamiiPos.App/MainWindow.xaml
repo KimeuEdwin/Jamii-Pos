@@ -69,6 +69,11 @@
                                 Click="Warehouse_Click"
                                 Visibility="Collapsed"
                                 Style="{StaticResource NavigationButtonStyle}" />
+                        <Button x:Name="SuppliersButton"
+                                Content="Suppliers &amp; orders"
+                                Click="Suppliers_Click"
+                                Visibility="Collapsed"
+                                Style="{StaticResource NavigationButtonStyle}" />
                         <Button x:Name="DailyReportButton"
                                 Content="Daily report"
                                 Click="DailyReport_Click"

@@ -23,6 +23,8 @@ public partial class App : Application
     public static DailyReportStore DailyReport { get; private set; } = null!;
     public static ProductImportStore ProductImport { get; private set; } = null!;
     public static BackupStore Backup { get; private set; } = null!;
+    public static SupplierStore Suppliers { get; private set; } = null!;
+    public static SupplierPurchasingStore SupplierPurchasing { get; private set; } = null!;
     public static IShopSettingsStore ShopSettings { get; private set; } = null!;
     public static SaleCorrectionStore SaleCorrection { get; private set; } = null!;
     public static ISalesDocumentStore SalesDocuments { get; private set; } = null!;
@@ -93,6 +95,8 @@ public partial class App : Application
         DailyReport = new DailyReportStore(Database);
         ProductImport = new ProductImportStore(Database);
         Backup = new BackupStore(Database);
+        Suppliers = new SupplierStore(Database);
+        SupplierPurchasing = new SupplierPurchasingStore(Database);
         ShopSettings = new ShopSettingsStore(Database);
         SaleCorrection = new SaleCorrectionStore(Database);
         SalesDocuments = new SalesDocumentStore(Database);

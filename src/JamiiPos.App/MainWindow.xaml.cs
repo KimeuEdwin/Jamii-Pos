@@ -133,6 +133,9 @@ public partial class MainWindow : Window
         WarehouseButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        SuppliersButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         DailyReportButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -628,6 +631,27 @@ public partial class MainWindow : Window
             "Receive stock and transfer it to Main Store");
     }
 
+    private void Suppliers_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can manage suppliers and purchase orders.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before managing supplier documents.");
+            return;
+        }
+
+        ShowManagementPage(
+            new SupplierWorkspacePage(_currentUser),
+            SuppliersButton,
+            "Suppliers & purchasing",
+            "Manage supplier contacts, purchase orders and goods return notes");
+    }
+
     private void DailyReport_Click(object sender, RoutedEventArgs e)
     {
         if (_currentUser?.Role != PosUserRole.Manager)
@@ -676,6 +700,7 @@ public partial class MainWindow : Window
             ProductsButton,
             StockControlButton,
             WarehouseButton,
+            SuppliersButton,
             DailyReportButton,
             ReprintReceiptButton,
             ReceiveStockButton,

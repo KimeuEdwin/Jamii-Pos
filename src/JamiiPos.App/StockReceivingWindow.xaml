@@ -76,10 +76,11 @@
                            TextWrapping="Wrap"
                            Margin="0,4,0,14" />
                 <TextBlock Text="Supplier name" FontSize="15" />
-                <TextBox x:Name="SupplierBox"
-                         FontSize="18"
-                         Padding="8"
-                         Margin="0,4,0,12" />
+                <ComboBox x:Name="SupplierBox"
+                          FontSize="18"
+                          Padding="8"
+                          Margin="0,4,0,12"
+                          DisplayMemberPath="Name" />
                 <TextBlock Text="Invoice / delivery-note reference (optional)" FontSize="15" />
                 <TextBox x:Name="ReferenceBox"
                          FontSize="18"

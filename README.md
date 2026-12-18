@@ -9,6 +9,9 @@ The first checkout flow now includes:
 - First-run setup for a manager PIN, plus PIN login and manager-created cashier/manager accounts.
 - A manager-only product catalogue to search, add, and edit products and supplier names. Product IDs stay stable, and existing stock cannot be edited from this screen.
 - A manager-only supplier stock receipt screen. It records supplier, optional invoice/delivery reference, quantity and unit cost; stock and the receipt history entry save together, and the product's current buying price updates to the received unit cost.
+- A manager-only supplier directory for supplier names, contacts, phone, email, address and notes. Supplier records are kept for the purchase and stock history.
+- Printable supplier purchase orders with draft editing, order statuses, expected delivery dates and totals. Deliveries can be received in parts; only quantities actually received enter Warehouse stock, with each receipt linked to the order and delivery reference.
+- Printable supplier Goods Return Notes with product quantities, return reason, supplier reference and estimated value. Posting a note after the goods leave deducts Warehouse stock once and records the manager; supplier credit or replacement is handled outside the POS.
 - A manager-only stock-control screen showing products at or below reorder level, plus adjustments for damaged/lost goods, stock-count corrections, and other reasoned changes.
 - A manager-only daily report and end-of-day cash close showing gross/net sales, sale count, category totals, top-selling items, opening float, expected cash, counted cash and the difference.
 - A manager-only CSV/Excel product importer with preview, row validation, stable-ID/barcode matching, and all-or-nothing database saving.
@@ -73,6 +76,9 @@ dotnet run --project src/JamiiPos.App/JamiiPos.App.csproj -- --server-local
 15. Choose **Settings**. Enter the exact shop name, Machakos address and phone number, and confirm the discount threshold that requires manager approval.
 16. Add a product using a quick button or use the list, complete a test sale, then choose **Void / return**. Enter the receipt number and required reason. Confirm the correction receipt, cash refund and stock return, and verify the original sale cannot be corrected twice.
 17. Choose **Quotations & invoices**. Create a quotation and a proforma invoice for a customer; confirm they print and do not change stock or the daily sales report. Create a final invoice and verify stock decreases immediately. Record a partial cash payment and a separate M-Pesa/other payment; check the remaining balance and confirm only cash received affects the drawer. Use **Void / return** with the invoice number and a reason; confirm the invoice is marked corrected, stock is restored and recorded payments are reversed using their original methods.
+18. Choose **Suppliers & orders** → **Supplier directory**. Add a supplier with its contact details. Supplier records used by products and old documents are kept; edit details rather than deleting the supplier.
+19. Open **Purchase orders** → **New order**. Select the supplier, add one or more tracked products, enter quantities and unit costs, and save the draft. Print the order form, then choose **Mark ordered** after sending it. When delivery arrives, choose **Receive into warehouse** and enter only quantities physically delivered; partial deliveries remain due on the order.
+20. Open **Goods return notes** → **New return note**. Choose the supplier, give a reason, add the items and quantities from Warehouse, and save/print the draft. Post it only after the goods have physically left; posting reduces Warehouse stock and cannot be undone. The value is an estimate based on recorded buying cost. Supplier credit notes, replacements and balances are handled outside the POS.
 
 The starter data and test PINs are not real shop data. Do not use the sample catalogue for live trading.
 

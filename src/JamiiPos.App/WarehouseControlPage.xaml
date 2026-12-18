@@ -94,10 +94,11 @@
                                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                                         <StackPanel Margin="10">
                                             <TextBlock Text="Supplier name" />
-                                            <TextBox x:Name="SupplierBox"
-                                                     FontSize="16"
-                                                     Padding="7"
-                                                     Margin="0,4,0,10" />
+                                            <ComboBox x:Name="SupplierBox"
+                                                      FontSize="16"
+                                                      Padding="7"
+                                                      Margin="0,4,0,10"
+                                                      DisplayMemberPath="Name" />
                                             <TextBlock Text="Invoice / delivery-note reference (optional)" />
                                             <TextBox x:Name="SupplierReferenceBox"
                                                      FontSize="16"

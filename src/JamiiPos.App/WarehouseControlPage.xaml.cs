@@ -15,6 +15,7 @@ public partial class WarehouseControlPage : UserControl
     {
         InitializeComponent();
         _manager = manager;
+        SupplierBox.ItemsSource = App.Suppliers.FindSuppliers();
         RefreshProducts();
         RefreshHistory();
     }
@@ -34,7 +35,10 @@ public partial class WarehouseControlPage : UserControl
         SelectedProductText.Text = $"{_selectedProduct.Name} · {_selectedProduct.Category}";
         SelectedStockText.Text =
             $"Warehouse: {_selectedProduct.WarehouseQuantity}    Main Store: {_selectedProduct.MainStoreQuantity}";
-        SupplierBox.Text = _selectedProduct.SupplierName ?? string.Empty;
+        SupplierBox.SelectedItem = SupplierBox.Items
+            .OfType<SupplierRecord>()
+            .FirstOrDefault(supplier =>
+                string.Equals(supplier.Name, _selectedProduct.SupplierName, StringComparison.OrdinalIgnoreCase));
         UnitCostBox.Text = _selectedProduct.PurchasePriceKes.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -43,6 +47,12 @@ public partial class WarehouseControlPage : UserControl
         if (_selectedProduct is null)
         {
             ShowError("Select a tracked product first.");
+            return;
+        }
+
+        if (SupplierBox.SelectedItem is not SupplierRecord supplier)
+        {
+            ShowError("Choose a supplier. Add new suppliers in Suppliers & orders.");
             return;
         }
 
@@ -66,7 +76,7 @@ public partial class WarehouseControlPage : UserControl
                 _manager.UserId,
                 _selectedProduct.ProductId,
                 quantity,
-                SupplierBox.Text,
+                supplier.Name,
                 SupplierReferenceBox.Text,
                 unitCost));
             ListStatusText.Text =
@@ -202,6 +212,7 @@ public partial class WarehouseControlPage : UserControl
                 {
                     "supplier_receipt" => "Received into warehouse",
                     "transfer_to_store" => "Transferred to Main Store",
+                    "supplier_return" => "Returned to supplier",
                     _ => movement.MovementType
                 }
             }).ToList();

@@ -15,6 +15,7 @@ public partial class StockReceivingWindow : Window
     {
         InitializeComponent();
         _manager = manager;
+        SupplierBox.ItemsSource = App.Suppliers.FindSuppliers();
         RefreshProducts();
     }
 
@@ -34,7 +35,10 @@ public partial class StockReceivingWindow : Window
         CurrentStockText.Text = _selectedProduct.TracksStock
             ? $"Current quantity: {_selectedProduct.StockQuantity}"
             : "This service does not track stock and cannot receive inventory.";
-        SupplierBox.Text = _selectedProduct.SupplierName ?? string.Empty;
+        SupplierBox.SelectedItem = SupplierBox.Items
+            .OfType<SupplierRecord>()
+            .FirstOrDefault(supplier =>
+                string.Equals(supplier.Name, _selectedProduct.SupplierName, StringComparison.OrdinalIgnoreCase));
         UnitCostBox.Text = _selectedProduct.PurchasePriceKes.ToString(CultureInfo.InvariantCulture);
         ErrorText.Text = string.Empty;
     }
@@ -51,6 +55,12 @@ public partial class StockReceivingWindow : Window
         if (!_selectedProduct.TracksStock)
         {
             ErrorText.Text = "This service does not track stock.";
+            return;
+        }
+
+        if (SupplierBox.SelectedItem is not SupplierRecord supplier)
+        {
+            ErrorText.Text = "Choose a supplier. Add new suppliers in Suppliers & orders.";
             return;
         }
 
@@ -74,7 +84,7 @@ public partial class StockReceivingWindow : Window
                 _manager.UserId,
                 _selectedProduct.ProductId,
                 quantity,
-                SupplierBox.Text,
+                supplier.Name,
                 ReferenceBox.Text,
                 unitCost));
             ListStatusText.Text =
