@@ -25,9 +25,11 @@ public partial class App : Application
     public static BackupStore Backup { get; private set; } = null!;
     public static SupplierStore Suppliers { get; private set; } = null!;
     public static SupplierPurchasingStore SupplierPurchasing { get; private set; } = null!;
+    public static SupplierAccountingStore SupplierAccounting { get; private set; } = null!;
     public static IShopSettingsStore ShopSettings { get; private set; } = null!;
     public static SaleCorrectionStore SaleCorrection { get; private set; } = null!;
     public static ISalesDocumentStore SalesDocuments { get; private set; } = null!;
+    public static CustomerInvoiceNoteStore CustomerInvoiceNotes { get; private set; } = null!;
     public static CentralPosClient? RemoteClient { get; private set; }
     public static bool IsCentralClient { get; private set; }
 
@@ -97,9 +99,11 @@ public partial class App : Application
         Backup = new BackupStore(Database);
         Suppliers = new SupplierStore(Database);
         SupplierPurchasing = new SupplierPurchasingStore(Database);
+        SupplierAccounting = new SupplierAccountingStore(Database);
         ShopSettings = new ShopSettingsStore(Database);
         SaleCorrection = new SaleCorrectionStore(Database);
         SalesDocuments = new SalesDocumentStore(Database);
+        CustomerInvoiceNotes = new CustomerInvoiceNoteStore(Database);
     }
 
     private static string LoadServerAddress()

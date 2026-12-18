@@ -35,6 +35,8 @@ public sealed record RecordInvoicePaymentRequest(
     string? Reference);
 
 public sealed record SalesDocumentLineSnapshot(
+    Guid DocumentLineId,
+    Guid ProductId,
     string ProductName,
     int Quantity,
     long UnitPriceKes,
@@ -68,6 +70,8 @@ public sealed record SalesDocumentSnapshot(
     long SaleDiscountKes,
     long TotalKes,
     long PaidKes,
+    long CreditNotesKes,
+    long DebitNotesKes,
     long BalanceKes,
     IReadOnlyList<SalesDocumentLineSnapshot> Lines,
     IReadOnlyList<SalesDocumentPaymentSnapshot> Payments)

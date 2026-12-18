@@ -101,7 +101,7 @@
                             Padding="12"
                             Margin="5,0,0,0">
                         <StackPanel>
-                            <TextBlock Text="Discounts"
+                            <TextBlock Text="Adjustments"
                                        FontSize="11"
                                        Foreground="{StaticResource MutedText}" />
                             <DockPanel Margin="0,4,0,0">
@@ -118,6 +118,24 @@
                                            FontSize="10"
                                            Foreground="{StaticResource MutedText}" />
                                 <TextBlock x:Name="SaleDiscountText"
+                                           Text="KES 0"
+                                           FontSize="10"
+                                           HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <DockPanel Margin="0,2,0,0">
+                                <TextBlock Text="Invoice credits"
+                                           FontSize="10"
+                                           Foreground="{StaticResource MutedText}" />
+                                <TextBlock x:Name="CustomerCreditNotesText"
+                                           Text="KES 0"
+                                           FontSize="10"
+                                           HorizontalAlignment="Right" />
+                            </DockPanel>
+                            <DockPanel Margin="0,2,0,0">
+                                <TextBlock Text="Invoice debits"
+                                           FontSize="10"
+                                           Foreground="{StaticResource MutedText}" />
+                                <TextBlock x:Name="CustomerDebitNotesText"
                                            Text="KES 0"
                                            FontSize="10"
                                            HorizontalAlignment="Right" />
@@ -142,7 +160,7 @@
                             <TextBlock Text="Sales by category"
                                        FontSize="15"
                                        FontWeight="Bold" />
-                            <TextBlock Text="Today's net sales"
+                            <TextBlock Text="Based on sale lines; invoice notes are shown separately"
                                        FontSize="11"
                                        Foreground="{StaticResource MutedText}"
                                        Margin="0,2,0,0" />

@@ -18,6 +18,9 @@ public partial class SalesDocumentsWindow : Window
     {
         InitializeComponent();
         _user = user;
+        InvoiceNotesButton.Visibility = user.Role == PosUserRole.Manager && !App.IsCentralClient
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         RefreshDocuments();
     }
 
@@ -176,6 +179,30 @@ public partial class SalesDocumentsWindow : Window
             StatusText.Text =
                 $"Payment recorded. Remaining balance: KES {updatedInvoice.BalanceKes.ToString("N0", CultureInfo.InvariantCulture)}.";
         }
+    }
+
+    private void InvoiceNotes_Click(object sender, RoutedEventArgs e)
+    {
+        if (_user.Role != PosUserRole.Manager || App.IsCentralClient)
+        {
+            StatusText.Text = "Customer invoice notes are managed by a manager on the server computer.";
+            return;
+        }
+
+        if (DocumentsGrid.SelectedItem is not SalesDocumentSnapshot
+            {
+                Type: SalesDocumentType.Invoice
+            } invoice)
+        {
+            StatusText.Text = "Select a final invoice to manage its credit and debit notes.";
+            return;
+        }
+
+        new CustomerInvoiceNotesWindow(_user, invoice) { Owner = this }.ShowDialog();
+        RefreshDocuments();
+        DocumentsGrid.SelectedItem = DocumentsGrid.Items
+            .OfType<SalesDocumentSnapshot>()
+            .FirstOrDefault(document => document.DocumentId == invoice.DocumentId);
     }
 
     private void CreateDocument(SalesDocumentType type)

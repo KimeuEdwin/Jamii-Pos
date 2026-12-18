@@ -13,6 +13,8 @@ public sealed record DailySalesReport(
     long GrossSalesKes,
     long LineDiscountKes,
     long SaleDiscountKes,
+    long CustomerCreditNotesKes,
+    long CustomerDebitNotesKes,
     long NetSalesKes,
     int SaleCount,
     long CashExpectedKes,

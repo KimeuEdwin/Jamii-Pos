@@ -244,5 +244,103 @@
                            Margin="0,8,0,0" />
             </Grid>
         </TabItem>
+
+        <TabItem Header="Supplier accounts">
+            <Grid Margin="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="+ Supplier bill"
+                                Click="CreateSupplierBill_Click"
+                                Margin="4,0"
+                                Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button Content="Record payment"
+                                Click="RecordSupplierPayment_Click"
+                                Margin="4,0" />
+                        <Button Content="Enter credit note"
+                                Click="CreateSupplierCreditNote_Click"
+                                Margin="4,0" />
+                        <Button Content="Enter debit note"
+                                Click="CreateSupplierDebitNote_Click"
+                                Margin="4,0" />
+                    </StackPanel>
+                    <TextBox x:Name="SupplierAccountSearchBox"
+                             Width="260"
+                             HorizontalAlignment="Left"
+                             ToolTip="Search supplier accounts"
+                             TextChanged="SupplierAccountSearchBox_TextChanged" />
+                </DockPanel>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="0.9*" />
+                        <ColumnDefinition Width="1.7*" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid x:Name="SupplierAccountsGrid"
+                              Grid.Column="0"
+                              Margin="0,0,10,0"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserReorderColumns="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              RowHeight="44"
+                              SelectionChanged="SupplierAccountsGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="SUPPLIER"
+                                                Binding="{Binding SupplierName}"
+                                                Width="1.5*" />
+                            <DataGridTextColumn Header="BILLS"
+                                                Binding="{Binding BillsKes, StringFormat='KES {0:N0}'}"
+                                                Width="1.1*" />
+                            <DataGridTextColumn Header="BALANCE DUE"
+                                                Binding="{Binding BalanceKes, StringFormat='KES {0:N0}'}"
+                                                Width="1.2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <DataGrid x:Name="SupplierLedgerGrid"
+                              Grid.Column="1"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserReorderColumns="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              RowHeight="42">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="DATE"
+                                                Binding="{Binding EntryDate, StringFormat='{}{0:dd MMM yyyy}'}"
+                                                Width="0.9*" />
+                            <DataGridTextColumn Header="REFERENCE"
+                                                Binding="{Binding DocumentNumber}"
+                                                Width="1.1*" />
+                            <DataGridTextColumn Header="TYPE"
+                                                Binding="{Binding EntryType}"
+                                                Width="0.9*" />
+                            <DataGridTextColumn Header="DETAIL"
+                                                Binding="{Binding Description}"
+                                                Width="1.4*" />
+                            <DataGridTextColumn Header="AMOUNT"
+                                                Binding="{Binding BalanceEffectKes, StringFormat='KES {0:N0}'}"
+                                                Width="1.1*" />
+                            <DataGridTextColumn Header="METHOD"
+                                                Binding="{Binding Method}"
+                                                Width="0.8*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+                <TextBlock x:Name="SupplierAccountStatusText"
+                           Grid.Row="2"
+                           FontSize="13"
+                           Foreground="{StaticResource MutedText}"
+                           Margin="0,8,0,0" />
+            </Grid>
+        </TabItem>
     </TabControl>
 </UserControl>

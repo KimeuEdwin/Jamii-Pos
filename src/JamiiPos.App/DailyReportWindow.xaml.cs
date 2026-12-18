@@ -31,6 +31,12 @@ public partial class DailyReportWindow : UserControl
 
     private void CashInput_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_report is null)
+        {
+            RefreshReport();
+            return;
+        }
+
         UpdateCashDifference();
     }
 
@@ -129,6 +135,8 @@ public partial class DailyReportWindow : UserControl
             GrossSalesText.Text = FormatKes(report.GrossSalesKes);
             LineDiscountText.Text = FormatKes(report.LineDiscountKes);
             SaleDiscountText.Text = FormatKes(report.SaleDiscountKes);
+            CustomerCreditNotesText.Text = FormatKes(report.CustomerCreditNotesKes);
+            CustomerDebitNotesText.Text = FormatKes(report.CustomerDebitNotesKes);
             NetSalesText.Text = FormatKes(report.NetSalesKes);
             SaleCountText.Text = report.SaleCount.ToString(CultureInfo.InvariantCulture);
             CategoryGrid.ItemsSource = report.SalesByCategory;

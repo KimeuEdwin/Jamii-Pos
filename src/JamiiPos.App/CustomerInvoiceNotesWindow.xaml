@@ -1,0 +1,107 @@
+<Window x:Class="JamiiPos.App.CustomerInvoiceNotesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Customer credit and debit notes"
+        Width="1000"
+        Height="650"
+        MinWidth="820"
+        MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackground}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="White"
+                BorderBrush="{StaticResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16"
+                Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Invoice notes"
+                           FontSize="20"
+                           FontWeight="Bold" />
+                <TextBlock x:Name="InvoiceSummaryText"
+                           FontSize="13"
+                           Foreground="{StaticResource MutedText}"
+                           Margin="0,5,0,0" />
+                <TextBlock x:Name="InvoiceBalanceText"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Margin="0,4,0,0" />
+                <TextBlock Text="Notes are permanent records. Correct an incorrect note with an opposite note; do not delete it."
+                           FontSize="12"
+                           Foreground="{StaticResource MutedText}"
+                           TextWrapping="Wrap"
+                           Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="{StaticResource CardBorder}"
+                BorderThickness="1"
+                CornerRadius="10">
+            <DataGrid x:Name="NotesGrid"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserReorderColumns="False"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      RowHeight="44"
+                      MouseDoubleClick="NotesGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="NOTE NO."
+                                        Binding="{Binding NoteNumber}"
+                                        Width="1.2*" />
+                    <DataGridTextColumn Header="TYPE"
+                                        Binding="{Binding TypeLabel}"
+                                        Width="1.1*" />
+                    <DataGridTextColumn Header="DATE"
+                                        Binding="{Binding CreatedUtc, StringFormat='{}{0:dd MMM yyyy}'}"
+                                        Width="*" />
+                    <DataGridTextColumn Header="AMOUNT"
+                                        Binding="{Binding AmountKes, StringFormat='KES {0:N0}'}"
+                                        Width="1.1*" />
+                    <DataGridTextColumn Header="REFUND"
+                                        Binding="{Binding RefundAmountKes, StringFormat='KES {0:N0}'}"
+                                        Width="1.1*" />
+                    <DataGridTextColumn Header="ISSUED BY"
+                                        Binding="{Binding CreatedByName}"
+                                        Width="1.2*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="2,10,2,0">
+            <TextBlock x:Name="StatusText"
+                       DockPanel.Dock="Left"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       Foreground="{StaticResource MutedText}"
+                       TextWrapping="Wrap"
+                       MaxWidth="480" />
+            <StackPanel DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                <Button x:Name="CreditNoteButton"
+                        Content="+ Credit note"
+                        Click="CreditNote_Click"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+                <Button x:Name="DebitNoteButton"
+                        Content="+ Debit note"
+                        Click="DebitNote_Click"
+                        Margin="0,0,8,0" />
+                <Button Content="Print / reprint"
+                        Click="PrintSelected_Click" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

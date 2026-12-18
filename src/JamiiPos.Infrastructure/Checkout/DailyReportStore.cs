@@ -13,7 +13,20 @@ public sealed class DailyReportStore
         _database = database ?? throw new ArgumentNullException(nameof(database));
     }
 
-    public DailySalesReport GetReport(DateTime businessDate)
+    public DailySalesReport GetReport(DateTime businessDate) =>
+        BuildReport(businessDate, openingFloatKes: 0);
+
+    public DailySalesReport GetReportWithOpeningFloat(DateTime businessDate, long openingFloatKes)
+    {
+        if (openingFloatKes < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(openingFloatKes), "Opening float cannot be negative.");
+        }
+
+        return BuildReport(businessDate, openingFloatKes);
+    }
+
+    private DailySalesReport BuildReport(DateTime businessDate, long openingFloatKes)
     {
         var date = businessDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         using var connection = _database.OpenConnection();
@@ -46,6 +59,9 @@ public sealed class DailyReportStore
         }
 
         var netSales = grossSales - lineDiscount - saleDiscount;
+        var customerCredits = GetCustomerNoteTotal(connection, date, "credit");
+        var customerDebits = GetCustomerNoteTotal(connection, date, "debit");
+        netSales = checked(netSales + customerDebits - customerCredits);
         var categorySales = new List<CategorySalesSummary>();
         using (var categories = connection.CreateCommand())
         {
@@ -100,38 +116,21 @@ public sealed class DailyReportStore
 
         var existingClosing = FindClosing(connection, date);
         var cashExpected = existingClosing?.ExpectedCashKes
-            ?? CalculateCashExpected(connection, date, openingFloatKes: 0);
+            ?? CalculateCashExpected(connection, date, openingFloatKes);
 
         return new DailySalesReport(
             date,
             grossSales,
             lineDiscount,
             saleDiscount,
+            customerCredits,
+            customerDebits,
             netSales,
             saleCount,
             cashExpected,
             categorySales,
             topItems,
             existingClosing);
-    }
-
-    public DailySalesReport GetReportWithOpeningFloat(DateTime businessDate, long openingFloatKes)
-    {
-        if (openingFloatKes < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(openingFloatKes), "Opening float cannot be negative.");
-        }
-
-        var report = GetReport(businessDate);
-        if (report.Closing is not null)
-        {
-            return report;
-        }
-
-        var date = businessDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        using var connection = _database.OpenConnection();
-        var expected = CalculateCashExpected(connection, date, openingFloatKes);
-        return report with { CashExpectedKes = expected };
     }
 
     public CashClosingSnapshot CloseDay(
@@ -257,9 +256,38 @@ public sealed class DailyReportStore
         }
 
         var expected = checked(openingFloatKes + cashTendered - changeGiven - cashRefunds);
+        using (var outflows = connection.CreateCommand())
+        {
+            outflows.CommandText = """
+                SELECT COALESCE(SUM(AmountKes), 0)
+                FROM CashDrawerOutflows
+                WHERE BusinessDate = $businessDate;
+                """;
+            outflows.Parameters.AddWithValue("$businessDate", businessDate);
+            expected = checked(expected - Convert.ToInt64(
+                outflows.ExecuteScalar(),
+                CultureInfo.InvariantCulture));
+        }
+
         return expected < 0
             ? throw new InvalidOperationException("Cash drawer calculation produced a negative amount.")
             : expected;
+    }
+
+    private static long GetCustomerNoteTotal(
+        SqliteConnection connection,
+        string businessDate,
+        string noteType)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT COALESCE(SUM(AmountKes), 0)
+            FROM CustomerInvoiceNotes
+            WHERE BusinessDate = $businessDate AND NoteType = $noteType;
+            """;
+        command.Parameters.AddWithValue("$businessDate", businessDate);
+        command.Parameters.AddWithValue("$noteType", noteType);
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
     private static CashClosingSnapshot? FindClosing(SqliteConnection connection, string businessDate)

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -11,6 +12,7 @@ public partial class SupplierWorkspacePage : UserControl
 {
     private readonly PosUser _manager;
     private SupplierRecord? _selectedSupplier;
+    private SupplierAccountSnapshot? _selectedAccount;
 
     public SupplierWorkspacePage(PosUser manager)
     {
@@ -19,6 +21,325 @@ public partial class SupplierWorkspacePage : UserControl
         RefreshSuppliers();
         RefreshPurchaseOrders();
         RefreshSupplierReturns();
+        RefreshSupplierAccounts();
+    }
+
+    private void SupplierAccountSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (IsLoaded)
+        {
+            RefreshSupplierAccounts();
+        }
+    }
+
+    private void SupplierAccountsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        _selectedAccount = SupplierAccountsGrid.SelectedItem as SupplierAccountSnapshot;
+        if (_selectedAccount is not null)
+        {
+            RefreshSupplierLedger(_selectedAccount.SupplierId);
+        }
+        else
+        {
+            SupplierLedgerGrid.ItemsSource = null;
+        }
+    }
+
+    private void CreateSupplierBill_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedAccount is null)
+        {
+            SupplierAccountStatusText.Text = "Select a supplier account first.";
+            return;
+        }
+
+        var supplier = _selectedAccount;
+        var invoiceNumberBox = new TextBox();
+        var billDatePicker = new DatePicker { SelectedDate = DateTime.Today };
+        var amountBox = new TextBox();
+        var notesBox = new TextBox();
+        PurchaseOrderSnapshot[] orders;
+        try
+        {
+            orders = App.SupplierPurchasing.FindPurchaseOrders()
+                .Where(order => order.SupplierId == supplier.SupplierId)
+                .ToArray();
+        }
+        catch (SqliteException exception)
+        {
+            SupplierAccountStatusText.Text = $"Could not load purchase orders: {exception.Message}";
+            return;
+        }
+
+        var purchaseOrderBox = new ComboBox
+        {
+            ItemsSource = orders,
+            DisplayMemberPath = nameof(PurchaseOrderSnapshot.OrderNumber),
+            SelectedIndex = -1
+        };
+        ShowAccountEntryDialog(
+            $"Record supplier bill · {supplier.SupplierName}",
+            "Save bill",
+            [
+                ("Supplier invoice number (optional)", invoiceNumberBox),
+                ("Bill date", billDatePicker),
+                ("Amount (KES)", amountBox),
+                ("Purchase order (optional)", purchaseOrderBox),
+                ("Notes (optional)", notesBox)
+            ],
+            (dialog, errorText) =>
+            {
+                if (billDatePicker.SelectedDate is not DateTime billDate
+                    || !TryReadAmount(amountBox.Text, errorText, out var amountKes))
+                {
+                    if (billDatePicker.SelectedDate is null)
+                    {
+                        errorText.Text = "Choose the supplier bill date.";
+                    }
+
+                    return;
+                }
+
+                if (MessageBox.Show(
+                        dialog,
+                        $"Record supplier bill for {FormatKes(amountKes)}? "
+                        + "It increases the supplier balance but does not add stock. This entry cannot be deleted.",
+                        "Confirm supplier bill",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var billNumber = App.SupplierAccounting.CreateBill(new CreateSupplierBillRequest(
+                        _manager.UserId,
+                        supplier.SupplierId,
+                        invoiceNumberBox.Text,
+                        DateOnly.FromDateTime(billDate),
+                        amountKes,
+                        (purchaseOrderBox.SelectedItem as PurchaseOrderSnapshot)?.PurchaseOrderId,
+                        notesBox.Text));
+                    dialog.DialogResult = true;
+                    SupplierAccountStatusText.Text =
+                        $"Bill {billNumber} recorded. It creates a payable but does not add stock.";
+                    RefreshSupplierAccounts(supplier.SupplierId);
+                }
+                catch (ArgumentException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (InvalidOperationException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (UnauthorizedAccessException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (KeyNotFoundException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (SqliteException exception)
+                {
+                    errorText.Text = $"Could not record the supplier bill: {exception.Message}";
+                }
+            });
+    }
+
+    private void RecordSupplierPayment_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedAccount is null)
+        {
+            SupplierAccountStatusText.Text = "Select a supplier account first.";
+            return;
+        }
+
+        var supplier = _selectedAccount;
+        var amountBox = new TextBox();
+        var methodBox = new ComboBox
+        {
+            ItemsSource = new[] { "cash", "M-Pesa", "bank transfer", "other" },
+            SelectedIndex = 0
+        };
+        var referenceBox = new TextBox();
+        var notesBox = new TextBox();
+        ShowAccountEntryDialog(
+            $"Record payment · {supplier.SupplierName}",
+            "Save payment",
+            [
+                ("Amount paid (KES)", amountBox),
+                ("Payment method", methodBox),
+                ("Payment reference (optional)", referenceBox),
+                ("Notes (optional)", notesBox)
+            ],
+            (dialog, errorText) =>
+            {
+                if (!TryReadAmount(amountBox.Text, errorText, out var amountKes))
+                {
+                    return;
+                }
+
+                var method = methodBox.SelectedItem?.ToString() ?? string.Empty;
+                var cashWarning = method == "cash"
+                    ? " This cash payment also reduces expected cash in the drawer."
+                    : string.Empty;
+                if (MessageBox.Show(
+                        dialog,
+                        $"Record supplier payment for {FormatKes(amountKes)} by {method}? "
+                        + "This entry cannot be deleted." + cashWarning,
+                        "Confirm supplier payment",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var paymentNumber = App.SupplierAccounting.RecordPayment(new RecordSupplierPaymentRequest(
+                        _manager.UserId,
+                        supplier.SupplierId,
+                        amountKes,
+                        method,
+                        referenceBox.Text,
+                        notesBox.Text));
+                    dialog.DialogResult = true;
+                    SupplierAccountStatusText.Text = method == "cash"
+                        ? $"Payment {paymentNumber} recorded; expected drawer cash was reduced."
+                        : $"Payment {paymentNumber} recorded.";
+                    RefreshSupplierAccounts(supplier.SupplierId);
+                }
+                catch (ArgumentException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (InvalidOperationException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (UnauthorizedAccessException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (KeyNotFoundException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (SqliteException exception)
+                {
+                    errorText.Text = $"Could not record the supplier payment: {exception.Message}";
+                }
+            });
+    }
+
+    private void CreateSupplierCreditNote_Click(object sender, RoutedEventArgs e) =>
+        CreateSupplierNote(SupplierAccountNoteType.Credit);
+
+    private void CreateSupplierDebitNote_Click(object sender, RoutedEventArgs e) =>
+        CreateSupplierNote(SupplierAccountNoteType.Debit);
+
+    private void CreateSupplierNote(SupplierAccountNoteType type)
+    {
+        if (_selectedAccount is null)
+        {
+            SupplierAccountStatusText.Text = "Select a supplier account first.";
+            return;
+        }
+
+        var supplier = _selectedAccount;
+        var referenceBox = new TextBox();
+        var noteDatePicker = new DatePicker { SelectedDate = DateTime.Today };
+        var amountBox = new TextBox();
+        var reasonBox = new TextBox
+        {
+            AcceptsReturn = true,
+            Height = 68,
+            TextWrapping = TextWrapping.Wrap,
+            VerticalContentAlignment = VerticalAlignment.Top
+        };
+        var title = type == SupplierAccountNoteType.Credit
+            ? $"Enter supplier credit note · {supplier.SupplierName}"
+            : $"Enter supplier debit note · {supplier.SupplierName}";
+        ShowAccountEntryDialog(
+            title,
+            "Save note",
+            [
+                ("Supplier note number (optional)", referenceBox),
+                ("Note date", noteDatePicker),
+                ("Amount (KES)", amountBox),
+                ("Reason", reasonBox)
+            ],
+            (dialog, errorText) =>
+            {
+                if (noteDatePicker.SelectedDate is not DateTime noteDate
+                    || !TryReadAmount(amountBox.Text, errorText, out var amountKes))
+                {
+                    if (noteDatePicker.SelectedDate is null)
+                    {
+                        errorText.Text = "Choose the supplier note date.";
+                    }
+
+                    return;
+                }
+
+                var effect = type == SupplierAccountNoteType.Credit
+                    ? "reduce"
+                    : "increase";
+                if (MessageBox.Show(
+                        dialog,
+                        $"Record this supplier {type.ToString().ToLowerInvariant()} note for "
+                        + $"{FormatKes(amountKes)}? It will {effect} the amount due. This entry cannot be deleted.",
+                        "Confirm supplier note",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var noteNumber = App.SupplierAccounting.CreateNote(new CreateSupplierAccountNoteRequest(
+                        _manager.UserId,
+                        supplier.SupplierId,
+                        type,
+                        referenceBox.Text,
+                        DateOnly.FromDateTime(noteDate),
+                        amountKes,
+                        reasonBox.Text,
+                        RelatedBillId: null,
+                        SupplierReturnId: null));
+                    dialog.DialogResult = true;
+                    var effectPast = type == SupplierAccountNoteType.Credit
+                        ? "reduced"
+                        : "increased";
+                    SupplierAccountStatusText.Text =
+                        $"{noteNumber} recorded; the supplier amount due was {effectPast}.";
+                    RefreshSupplierAccounts(supplier.SupplierId);
+                }
+                catch (ArgumentException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (InvalidOperationException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (UnauthorizedAccessException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (KeyNotFoundException exception)
+                {
+                    errorText.Text = exception.Message;
+                }
+                catch (SqliteException exception)
+                {
+                    errorText.Text = $"Could not record the supplier note: {exception.Message}";
+                }
+            });
     }
 
     private void SupplierSearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshSuppliers();
@@ -60,6 +381,7 @@ public partial class SupplierWorkspacePage : UserControl
                 SupplierAddressBox.Text,
                 SupplierNotesBox.Text));
             RefreshSuppliers(saved.SupplierId);
+            RefreshSupplierAccounts(saved.SupplierId);
             SupplierListStatusText.Text = $"Supplier {saved.Name} saved.";
         }
         catch (ArgumentException exception)
@@ -261,7 +583,7 @@ public partial class SupplierWorkspacePage : UserControl
             RefreshSupplierReturns(posted.SupplierReturnId);
             ReturnStatusText.Text =
                 $"{posted.ReturnNumber} posted. Warehouse stock has been reduced; "
-                + "supplier credit is handled outside the POS.";
+                + "enter any supplier credit note separately under Supplier accounts.";
         }
         catch (ArgumentException exception)
         {
@@ -539,6 +861,129 @@ public partial class SupplierWorkspacePage : UserControl
             ReturnStatusText.Text = $"Could not load goods return notes: {exception.Message}";
         }
     }
+
+    private void RefreshSupplierAccounts(Guid? selectedSupplierId = null)
+    {
+        var targetSupplierId = selectedSupplierId ?? _selectedAccount?.SupplierId;
+        try
+        {
+            var accounts = App.SupplierAccounting.FindAccounts(SupplierAccountSearchBox.Text);
+            SupplierAccountsGrid.ItemsSource = accounts;
+            SupplierAccountsGrid.SelectedItem = targetSupplierId is Guid supplierId
+                ? accounts.FirstOrDefault(account => account.SupplierId == supplierId)
+                : null;
+            SupplierAccountStatusText.Text =
+                $"{accounts.Count} supplier account(s). Accounts start at zero; enter existing bills first. "
+                + "Bills and debits add to the amount due; credits and payments reduce it.";
+        }
+        catch (SqliteException exception)
+        {
+            SupplierAccountsGrid.ItemsSource = null;
+            SupplierLedgerGrid.ItemsSource = null;
+            SupplierAccountStatusText.Text = $"Could not load supplier accounts: {exception.Message}";
+        }
+    }
+
+    private void RefreshSupplierLedger(Guid supplierId)
+    {
+        try
+        {
+            var entries = App.SupplierAccounting.GetLedgerEntries(supplierId);
+            SupplierLedgerGrid.ItemsSource = entries;
+            SupplierAccountStatusText.Text =
+                $"{_selectedAccount?.SupplierName}: balance due {FormatKes(_selectedAccount?.BalanceKes ?? 0)}. "
+                + $"{entries.Count} account entry/entries shown.";
+        }
+        catch (ArgumentException exception)
+        {
+            SupplierLedgerGrid.ItemsSource = null;
+            SupplierAccountStatusText.Text = exception.Message;
+        }
+        catch (KeyNotFoundException exception)
+        {
+            SupplierLedgerGrid.ItemsSource = null;
+            SupplierAccountStatusText.Text = exception.Message;
+        }
+        catch (SqliteException exception)
+        {
+            SupplierLedgerGrid.ItemsSource = null;
+            SupplierAccountStatusText.Text = $"Could not load supplier ledger: {exception.Message}";
+        }
+    }
+
+    private void ShowAccountEntryDialog(
+        string title,
+        string saveText,
+        IReadOnlyList<(string Label, Control Control)> fields,
+        Action<Window, TextBlock> save)
+    {
+        var content = new StackPanel { Margin = new Thickness(22) };
+        foreach (var (label, control) in fields)
+        {
+            content.Children.Add(new TextBlock
+            {
+                Text = label,
+                Margin = new Thickness(0, 7, 0, 4)
+            });
+            control.Margin = new Thickness(0, 0, 0, 4);
+            content.Children.Add(control);
+        }
+
+        var errorText = new TextBlock
+        {
+            Foreground = (System.Windows.Media.Brush)FindResource("JamiiRed"),
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 6, 0, 8)
+        };
+        content.Children.Add(errorText);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        buttons.Children.Add(new Button
+        {
+            Content = "Cancel",
+            IsCancel = true,
+            Margin = new Thickness(0, 0, 8, 0)
+        });
+        var saveButton = new Button
+        {
+            Content = saveText,
+            IsDefault = true,
+            Style = (Style)FindResource("PrimaryButtonStyle")
+        };
+        var dialog = new Window
+        {
+            Title = title,
+            Owner = Window.GetWindow(this),
+            Width = 480,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize,
+            Background = System.Windows.Media.Brushes.White,
+            Content = new Border { Child = content }
+        };
+        saveButton.Click += (_, _) => save(dialog, errorText);
+        buttons.Children.Add(saveButton);
+        content.Children.Add(buttons);
+        dialog.ShowDialog();
+    }
+
+    private static bool TryReadAmount(string text, TextBlock errorText, out long amountKes)
+    {
+        if (!long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out amountKes)
+            || amountKes <= 0)
+        {
+            errorText.Text = "Enter an amount as a positive whole number of shillings.";
+            return false;
+        }
+
+        return true;
+    }
+
+    private static string FormatKes(long amountKes) =>
+        $"KES {amountKes.ToString("N0", CultureInfo.InvariantCulture)}";
 
     private static string FormatStatus(string status) => status switch
     {

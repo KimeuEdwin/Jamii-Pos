@@ -122,6 +122,10 @@
                         Background="{StaticResource JamiiGreenLight}"
                         Foreground="{StaticResource JamiiGreen}"
                         FontWeight="SemiBold" />
+                <Button x:Name="InvoiceNotesButton"
+                        Content="Credit / debit notes"
+                        Click="InvoiceNotes_Click"
+                        Margin="0,0,8,0" />
                 <Button Content="Print / reprint"
                         Click="PrintSelected_Click"
                         Style="{StaticResource PrimaryButtonStyle}" />

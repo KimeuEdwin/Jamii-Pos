@@ -649,7 +649,7 @@ public partial class MainWindow : Window
             new SupplierWorkspacePage(_currentUser),
             SuppliersButton,
             "Suppliers & purchasing",
-            "Manage supplier contacts, purchase orders and goods return notes");
+            "Manage supplier contacts, purchasing documents and account balances");
     }
 
     private void DailyReport_Click(object sender, RoutedEventArgs e)

@@ -116,6 +116,8 @@ public static class SalesDocumentPrinter
         if (document.Type == SalesDocumentType.Invoice)
         {
             AddAmountLine(flow, "Paid", document.PaidKes);
+            AddAmountLine(flow, "Credit notes", document.CreditNotesKes);
+            AddAmountLine(flow, "Debit notes", document.DebitNotesKes);
             AddAmountLine(flow, "Balance due", document.BalanceKes, emphasized: true);
             if (document.DueDate is DateOnly dueDate)
             {

@@ -302,6 +302,14 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
             invoice.Transaction = transaction;
             invoice.CommandText = """
                 SELECT d.SaleId, d.Status, d.TotalKes
+                    + COALESCE((
+                        SELECT SUM(n.AmountKes) FROM CustomerInvoiceNotes n
+                        WHERE n.InvoiceDocumentId = d.DocumentId AND n.NoteType = 'debit'
+                    ), 0)
+                    - COALESCE((
+                        SELECT SUM(n.AmountKes) FROM CustomerInvoiceNotes n
+                        WHERE n.InvoiceDocumentId = d.DocumentId AND n.NoteType = 'credit'
+                    ), 0)
                     - COALESCE(SUM(
                         CASE WHEN p.Direction = 'in'
                             THEN p.AmountKes - p.ChangeKes
@@ -562,7 +570,15 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
                                 ELSE -(p.AmountKes - p.ChangeKes)
                             END
                         ), 0)
-                    END
+                    END,
+                    COALESCE((
+                        SELECT SUM(n.AmountKes) FROM CustomerInvoiceNotes n
+                        WHERE n.InvoiceDocumentId = d.DocumentId AND n.NoteType = 'credit'
+                    ), 0),
+                    COALESCE((
+                        SELECT SUM(n.AmountKes) FROM CustomerInvoiceNotes n
+                        WHERE n.InvoiceDocumentId = d.DocumentId AND n.NoteType = 'debit'
+                    ), 0)
                 FROM SalesDocuments d
                 JOIN Users u ON u.UserId = d.CreatedByUserId
                 LEFT JOIN Payments p ON p.SaleId = d.SaleId
@@ -580,6 +596,8 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
             var status = reader.GetString(4);
             var total = reader.GetInt64(16);
             var paid = reader.GetInt64(17);
+            var credits = reader.GetInt64(18);
+            var debits = reader.GetInt64(19);
             snapshot = new SalesDocumentSnapshot(
                 Guid.Parse(reader.GetString(0)),
                 reader.IsDBNull(1) ? null : Guid.Parse(reader.GetString(1)),
@@ -601,8 +619,10 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
                 reader.GetInt64(15),
                 total,
                 paid,
+                credits,
+                debits,
                 type == SalesDocumentType.Invoice && status == "issued"
-                    ? checked(total - paid)
+                    ? checked(total + debits - credits - paid)
                     : 0,
                 [],
                 []);
@@ -613,7 +633,8 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
         {
             command.Transaction = transaction;
             command.CommandText = """
-                SELECT ProductNameSnapshot, Quantity, UnitPriceKes, DiscountKes, LineTotalKes
+                SELECT DocumentLineId, ProductId, ProductNameSnapshot,
+                    Quantity, UnitPriceKes, DiscountKes, LineTotalKes
                 FROM SalesDocumentLines
                 WHERE DocumentId = $documentId
                 ORDER BY rowid;
@@ -623,11 +644,13 @@ public sealed class SalesDocumentStore : ISalesDocumentStore
             while (reader.Read())
             {
                 lines.Add(new SalesDocumentLineSnapshot(
-                    reader.GetString(0),
-                    reader.GetInt32(1),
-                    reader.GetInt64(2),
-                    reader.GetInt64(3),
-                    reader.GetInt64(4)));
+                    Guid.Parse(reader.GetString(0)),
+                    Guid.Parse(reader.GetString(1)),
+                    reader.GetString(2),
+                    reader.GetInt32(3),
+                    reader.GetInt64(4),
+                    reader.GetInt64(5),
+                    reader.GetInt64(6)));
             }
         }
 

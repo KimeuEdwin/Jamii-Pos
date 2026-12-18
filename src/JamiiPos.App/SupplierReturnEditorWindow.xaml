@@ -135,7 +135,7 @@
                            Foreground="{StaticResource JamiiRed}"
                            TextWrapping="Wrap"
                            Margin="0,4,0,0" />
-                <TextBlock Text="Saving creates a draft only. Posting after the goods leave deducts Warehouse stock once. Supplier credit/replacement is handled outside the POS."
+                <TextBlock Text="Saving creates a draft only. Posting after the goods leave deducts Warehouse stock once. Enter any supplier credit or debit separately under Supplier accounts."
                            Foreground="{StaticResource MutedText}"
                            TextWrapping="Wrap"
                            FontSize="12"
