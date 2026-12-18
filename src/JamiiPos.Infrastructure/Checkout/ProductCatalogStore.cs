@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace JamiiPos.Infrastructure.Checkout;
 
-public sealed class ProductCatalogStore
+public sealed class ProductCatalogStore : IProductCatalogStore
 {
     private readonly SqliteDatabase _database;
 

@@ -1,6 +1,6 @@
 # Jamii Booksellers POS
 
-An offline-first Windows till for Jamii Booksellers Limited. The app is being built in small, reviewable steps.
+A Windows point-of-sale system for Jamii Booksellers Limited. Cashier terminals connect to a central POS service on the shop network; the SQLite database stays on the server computer.
 
 ## Current capabilities
 
@@ -12,7 +12,7 @@ The first checkout flow now includes:
 - A manager-only stock-control screen showing products at or below reorder level, plus adjustments for damaged/lost goods, stock-count corrections, and other reasoned changes.
 - A manager-only daily report and end-of-day cash close showing gross/net sales, sale count, category totals, top-selling items, opening float, expected cash, counted cash and the difference.
 - A manager-only CSV/Excel product importer with preview, row validation, stable-ID/barcode matching, and all-or-nothing database saving.
-- Automatic daily SQLite backup to a manager-chosen folder, plus manual backup and validated restore with a safety copy.
+- Automatic daily SQLite backup by the running central server service when a manager-chosen folder is configured, plus manual backup and validated restore with a safety copy.
 - A manager-only shop settings screen for the shop name, address, phone and manager-discount threshold.
 - A documents screen for independently issued quotations, proforma invoices and final invoices, with required customer name and phone, item/price snapshots, printing and reprinting.
 - Final invoices post sales and reduce tracked stock when issued. Cash, M-Pesa or other payments can be recorded in full or in parts; only cash received is counted in the drawer on the payment date.
@@ -21,7 +21,7 @@ The first checkout flow now includes:
 - Cart quantity controls, line and sale discounts, and manager PIN approval when the discount exceeds the configured threshold.
 - Cash tender/change calculation and transactional saving of the sale, payment, and tracked-stock deductions.
 - A saved receipt with shop details, timestamp, receipt number, items, discounts, totals, cashier, payment and change; print after sale or reprint by receipt number.
-- A 30-product sample catalogue, a local SQLite database, and calculation/checkout tests.
+- A 30-product sample catalogue, a central SQLite database, and calculation/checkout tests.
 
 Receipt and document printing use the Windows printer driver and its print dialog. Install the printer driver and choose the correct paper size in Windows first. Physical printing has not been tested in this Mac environment. Final invoices are commercial invoices, not KRA/eTIMS tax invoices. Voiding or returning a final invoice creates an audited correction, restocks items and reverses recorded payments using their original methods. Use sample data for testing only; this build is not ready for live sales.
 
@@ -32,18 +32,31 @@ Receipt and document printing use the Windows printer driver and its print dialo
 
 ## Run and test
 
-On Windows 10 or 11, open PowerShell in this folder and run:
+On Windows 10 or 11, open PowerShell in this folder and run the tests:
 
 ```text
 dotnet test JamiiPos.sln
-dotnet run --project src/JamiiPos.App/JamiiPos.App.csproj
 ```
 
-On first launch the app creates the local database under `%LOCALAPPDATA%\JamiiBooksellers\JamiiPos.db`, applies any pending migrations, and loads the sample catalogue if it is empty. The sample catalogue is for testing only; replace it with the shop's real product list before live sales.
+The default WPF app mode is a cashier terminal: it asks for the central server address and does not create or open a local database. The server computer runs the ASP.NET Core POS service and stores the database on its local disk. For a one-computer development setup, create the initial manager in server-local mode, run the API with `dotnet run --project src/JamiiPos.Server/JamiiPos.Server.csproj`, then connect the cashier app to `http://localhost:5080`. HTTP is allowed only for loopback development.
 
-## Try a sample checkout on Windows
+Manager and administration work runs in the WPF app on the server computer:
 
-1. Launch the app. On first run, create the manager account with a test PIN.
+```text
+dotnet run --project src/JamiiPos.App/JamiiPos.App.csproj -- --server-local
+```
+
+For Windows service, HTTPS certificate, database migration, and cashier-terminal setup steps, follow [the central server setup guide](./docs/central-server-setup.md). Back up the existing database before the first server launch so the server can be initialized with the shop's data.
+
+## Try a local sample checkout on Windows
+
+The steps below are for a one-computer demo database, not the shared shop deployment. Start the manager-capable local app first:
+
+```text
+dotnet run --project src/JamiiPos.App/JamiiPos.App.csproj -- --server-local
+```
+
+1. On first run, create the manager account with a test PIN.
 2. Select **Add user** to create a cashier account, then log out and sign in as that cashier.
 3. Search for `JB-STAT-001` or scan/type that barcode and press Enter, then press the cart's **+** button once to make the quantity two.
 4. Enter `200` as cash received. The total should be KES 100 and change KES 100. Complete the sale and choose **Yes** to print it, or **No** to skip printing.

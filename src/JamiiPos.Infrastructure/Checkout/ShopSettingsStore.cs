@@ -10,7 +10,7 @@ public sealed record ShopSettings(
     string ShopPhone,
     long DiscountManagerThresholdKes);
 
-public sealed class ShopSettingsStore
+public sealed class ShopSettingsStore : IShopSettingsStore
 {
     private readonly SqliteDatabase _database;
 

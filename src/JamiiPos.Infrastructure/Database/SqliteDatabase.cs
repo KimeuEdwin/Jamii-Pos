@@ -23,6 +23,12 @@ public sealed class SqliteDatabase
 
     public static SqliteDatabase CreateDefault()
     {
+        var configuredPath = Environment.GetEnvironmentVariable("JAMII_POS_DATABASE_PATH");
+        if (!string.IsNullOrWhiteSpace(configuredPath))
+        {
+            return new SqliteDatabase(configuredPath);
+        }
+
         var directory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "JamiiBooksellers");

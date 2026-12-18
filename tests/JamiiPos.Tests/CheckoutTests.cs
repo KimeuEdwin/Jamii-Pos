@@ -49,6 +49,53 @@ public sealed class CheckoutTests
     }
 
     [Fact]
+    public void RepeatingTheSameSaleRequestReturnsOriginalSaleWithoutReducingStockAgain()
+    {
+        using var fixture = new StoreFixture();
+        var manager = fixture.Store.CreateInitialManager("Manager", "1234");
+        var product = Assert.Single(fixture.Store.SearchProducts("JB-STAT-001"));
+        var request = new CashSaleRequest(
+            manager.UserId,
+            [new CheckoutLineRequest(product.ProductId, 2)],
+            SaleDiscountKes: 0,
+            CashTenderedKes: 100,
+            RequestId: Guid.NewGuid());
+
+        var firstResult = fixture.Store.CompleteCashSale(request);
+        var retryResult = fixture.Store.CompleteCashSale(request);
+
+        Assert.Equal(firstResult, retryResult);
+        Assert.Equal(78, fixture.Store.GetStockQuantity(product.ProductId));
+        Assert.Equal(1, fixture.ReadInt32("SELECT COUNT(*) FROM Sales WHERE ClientRequestId IS NOT NULL;"));
+    }
+
+    [Fact]
+    public void ReusingASaleRequestIdForDifferentSaleIsRejected()
+    {
+        using var fixture = new StoreFixture();
+        var manager = fixture.Store.CreateInitialManager("Manager", "1234");
+        var product = Assert.Single(fixture.Store.SearchProducts("JB-STAT-001"));
+        var requestId = Guid.NewGuid();
+        var request = new CashSaleRequest(
+            manager.UserId,
+            [new CheckoutLineRequest(product.ProductId, 2)],
+            SaleDiscountKes: 0,
+            CashTenderedKes: 100,
+            RequestId: requestId);
+        fixture.Store.CompleteCashSale(request);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            fixture.Store.CompleteCashSale(request with
+            {
+                Lines = [new CheckoutLineRequest(product.ProductId, 1)],
+                CashTenderedKes = 50
+            }));
+
+        Assert.Equal(78, fixture.Store.GetStockQuantity(product.ProductId));
+        Assert.Equal(1, fixture.ReadInt32("SELECT COUNT(*) FROM Sales;"));
+    }
+
+    [Fact]
     public void SaleWithInsufficientCashDoesNotChangeStockOrRecordSale()
     {
         using var fixture = new StoreFixture();

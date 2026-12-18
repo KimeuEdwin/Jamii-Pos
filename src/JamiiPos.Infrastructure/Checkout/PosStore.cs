@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using JamiiPos.Domain.Calculations;
 using JamiiPos.Infrastructure.Database;
 using Microsoft.Data.Sqlite;
 
 namespace JamiiPos.Infrastructure.Checkout;
 
-public sealed class PosStore
+public sealed class PosStore : IPosStore
 {
     private const int PinIterations = 310_000;
     private const int PinSaltSize = 16;
@@ -109,6 +110,9 @@ public sealed class PosStore
             reader.GetString(1),
             ParseRole(reader.GetString(2)));
     }
+
+    public PosUser? VerifyCredentials(string displayName, string pin) =>
+        Authenticate(displayName, pin);
 
     public IReadOnlyList<ProductLookupResult> SearchProducts(string query, int limit = 30)
     {
@@ -255,8 +259,28 @@ public sealed class PosStore
         }
 
         using var connection = _database.OpenConnection();
-        using var transaction = connection.BeginTransaction();
+        using var transaction = connection.BeginTransaction(deferred: false);
         EnsureActiveUser(connection, transaction, request.CashierUserId);
+        if (request.RequestId == Guid.Empty)
+        {
+            throw new ArgumentException("Sale request ID cannot be empty.", nameof(request));
+        }
+
+        if (request.RequestId is Guid requestId)
+        {
+            var fingerprint = CreateSaleFingerprint(request);
+            var existingSale = FindSaleByRequestId(
+                connection,
+                transaction,
+                requestId,
+                request.CashierUserId,
+                fingerprint);
+            if (existingSale is not null)
+            {
+                transaction.Commit();
+                return existingSale;
+            }
+        }
 
         var preparedLines = new List<PreparedLine>(request.Lines.Count);
         foreach (var line in request.Lines)
@@ -324,11 +348,13 @@ public sealed class PosStore
             sale.CommandText = """
                 INSERT INTO Sales (
                     SaleId, ReceiptNumber, OccurredUtc, BusinessDate, UserId, DocumentType,
-                    SubtotalKes, LineDiscountKes, SaleDiscountKes, TotalKes
+                    SubtotalKes, LineDiscountKes, SaleDiscountKes, TotalKes,
+                    ClientRequestId, RequestFingerprint
                 )
                 VALUES (
                     $saleId, $receiptNumber, $occurredUtc, $businessDate, $userId, 'sale',
-                    $subtotal, $lineDiscount, $saleDiscount, $total
+                    $subtotal, $lineDiscount, $saleDiscount, $total,
+                    $clientRequestId, $requestFingerprint
                 );
                 """;
             sale.Parameters.AddWithValue("$saleId", saleId.ToString("D"));
@@ -340,6 +366,14 @@ public sealed class PosStore
             sale.Parameters.AddWithValue("$lineDiscount", totals.LineDiscountKes);
             sale.Parameters.AddWithValue("$saleDiscount", totals.SaleDiscountKes);
             sale.Parameters.AddWithValue("$total", totals.TotalKes);
+            sale.Parameters.AddWithValue(
+                "$clientRequestId",
+                request.RequestId?.ToString("D") ?? (object)DBNull.Value);
+            sale.Parameters.AddWithValue(
+                "$requestFingerprint",
+                request.RequestId is null
+                    ? DBNull.Value
+                    : CreateSaleFingerprint(request));
             sale.ExecuteNonQuery();
         }
 
@@ -454,6 +488,77 @@ public sealed class PosStore
         return result is null
             ? throw new KeyNotFoundException("The product was not found.")
             : Convert.ToInt32(result, CultureInfo.InvariantCulture);
+    }
+
+    private static CompletedSale? FindSaleByRequestId(
+        SqliteConnection connection,
+        SqliteTransaction transaction,
+        Guid requestId,
+        Guid cashierUserId,
+        string requestFingerprint)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = """
+            SELECT s.SaleId, s.ReceiptNumber, s.SubtotalKes, s.LineDiscountKes,
+                s.SaleDiscountKes, s.TotalKes, p.AmountKes, p.ChangeKes,
+                s.UserId, s.RequestFingerprint
+            FROM Sales s
+            JOIN Payments p ON p.SaleId = s.SaleId
+            WHERE s.ClientRequestId = $requestId
+                AND s.DocumentType = 'sale'
+                AND p.Method = 'cash'
+                AND p.Direction = 'in';
+            """;
+        command.Parameters.AddWithValue("$requestId", requestId.ToString("D"));
+        using var reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            return null;
+        }
+
+        if (reader.GetString(8) != cashierUserId.ToString("D")
+            || reader.IsDBNull(9)
+            || !CryptographicOperations.FixedTimeEquals(
+                Convert.FromHexString(reader.GetString(9)),
+                Convert.FromHexString(requestFingerprint)))
+        {
+            throw new InvalidOperationException(
+                "This sale request ID was already used for a different request.");
+        }
+
+        return new CompletedSale(
+            Guid.Parse(reader.GetString(0)),
+            reader.GetString(1),
+            reader.GetInt64(2),
+            reader.GetInt64(3),
+            reader.GetInt64(4),
+            reader.GetInt64(5),
+            reader.GetInt64(6),
+            reader.GetInt64(7));
+    }
+
+    private static string CreateSaleFingerprint(CashSaleRequest request)
+    {
+        var source = new StringBuilder()
+            .Append(request.CashierUserId.ToString("D"))
+            .Append('|')
+            .Append(request.SaleDiscountKes.ToString(CultureInfo.InvariantCulture))
+            .Append('|')
+            .Append(request.CashTenderedKes.ToString(CultureInfo.InvariantCulture))
+            .Append('|')
+            .Append(request.ManagerApproverUserId?.ToString("D") ?? string.Empty);
+        foreach (var line in request.Lines)
+        {
+            source.Append('|')
+                .Append(line.ProductId.ToString("D"))
+                .Append(':')
+                .Append(line.Quantity.ToString(CultureInfo.InvariantCulture))
+                .Append(':')
+                .Append(line.DiscountKes.ToString(CultureInfo.InvariantCulture));
+        }
+
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.ToString())));
     }
 
     private static ProductData? GetProduct(

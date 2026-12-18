@@ -12,12 +12,16 @@ using JamiiPos.Infrastructure.Checkout;
 using Microsoft.Data.Sqlite;
 using JamiiPos.App.Printing;
 using System.Printing;
+using System.Windows.Threading;
 
 namespace JamiiPos.App;
 
 public partial class MainWindow : Window
 {
     private readonly ObservableCollection<CartLineViewModel> _cartLines = [];
+    private readonly DispatcherTimer? _serverCheckTimer;
+    private Guid? _pendingSaleRequestId;
+    private bool _serverCheckInProgress;
     private PosUser? _currentUser;
 
     public MainWindow()
@@ -27,13 +31,52 @@ public partial class MainWindow : Window
         CartLines = _cartLines;
         _cartLines.CollectionChanged += CartLines_CollectionChanged;
 
-        if (App.Store.HasUsers())
+        if (App.IsCentralClient)
+        {
+            LoginModeTitleText.Text = "CONNECTED TO CENTRAL SERVER";
+            LoginModeDescriptionText.Text = "Sales are saved to the shop database on the server computer.";
+            ServerConnectionTitleText.Text = "●  Central server";
+            ServerConnectionDescriptionText.Text = "Sales are shared with the server computer.";
+            App.RemoteClient!.SessionExpired += RemoteClient_SessionExpired;
+        }
+
+        try
+        {
+            if (App.Store.HasUsers())
+            {
+                ShowLogin();
+            }
+            else if (App.IsCentralClient)
+            {
+                ShowLogin();
+                LoginErrorText.Text =
+                    "Ask the manager to create the first user on the server computer.";
+            }
+            else
+            {
+                ShowManagerSetup();
+            }
+        }
+        catch (InvalidOperationException exception)
         {
             ShowLogin();
+            LoginErrorText.Text = exception.Message;
         }
-        else
+        catch (SqliteException exception)
         {
-            ShowManagerSetup();
+            ShowLogin();
+            LoginErrorText.Text = $"Could not load till users: {exception.Message}";
+        }
+
+        if (App.IsCentralClient)
+        {
+            _serverCheckTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(3)
+            };
+            _serverCheckTimer.Tick += ServerCheckTimer_Tick;
+            _serverCheckTimer.Start();
+            Closed += (_, _) => _serverCheckTimer.Stop();
         }
     }
 
@@ -232,6 +275,16 @@ public partial class MainWindow : Window
         {
             LoginErrorText.Text = $"Could not check the login: {exception.Message}";
         }
+        catch (UnauthorizedAccessException exception)
+        {
+            LoginErrorText.Text = exception.Message;
+            ClearLoginPin();
+        }
+        catch (InvalidOperationException exception)
+        {
+            LoginErrorText.Text = exception.Message;
+            ClearLoginPin();
+        }
     }
 
     private void LoginNameBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -300,6 +353,72 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void ServerCheckTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_serverCheckInProgress || App.RemoteClient is null)
+        {
+            return;
+        }
+
+        _serverCheckInProgress = true;
+        try
+        {
+            await UpdateServerAvailabilityAsync();
+        }
+        finally
+        {
+            _serverCheckInProgress = false;
+        }
+    }
+
+    private async void RetryServerConnection_Click(object sender, RoutedEventArgs e)
+    {
+        if (_serverCheckInProgress)
+        {
+            return;
+        }
+
+        _serverCheckInProgress = true;
+        try
+        {
+            await UpdateServerAvailabilityAsync();
+        }
+        finally
+        {
+            _serverCheckInProgress = false;
+        }
+    }
+
+    private void RemoteClient_SessionExpired(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            ClearSale();
+            _currentUser = null;
+            ShowLogin();
+            LoginErrorText.Text = "Your server session ended. Sign in again to continue.";
+        });
+    }
+
+    private async Task UpdateServerAvailabilityAsync()
+    {
+        var online = false;
+        try
+        {
+            online = await App.RemoteClient!.CheckHealthAsync();
+        }
+        catch (CentralServerUnavailableException)
+        {
+        }
+
+        ServerOfflineOverlay.Visibility = online
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+        PageContainer.IsEnabled = online;
+        NavigationPanel.IsEnabled = online;
+        MainHeader.IsEnabled = online;
+    }
+
     private void Logout_Click(object sender, RoutedEventArgs e)
     {
         if (_cartLines.Count > 0
@@ -315,8 +434,18 @@ public partial class MainWindow : Window
 
         ClearSale();
         _currentUser = null;
+        var logoutMessage = "Signed out.";
+        try
+        {
+            App.RemoteClient?.Logout();
+        }
+        catch (CentralServerUnavailableException)
+        {
+            logoutMessage = "Signed out on this terminal. The server session will expire automatically.";
+        }
+
         ShowLogin();
-        LoginErrorText.Text = "Signed out.";
+        LoginErrorText.Text = logoutMessage;
     }
 
     private void AddUser_Click(object sender, RoutedEventArgs e)
@@ -836,6 +965,15 @@ public partial class MainWindow : Window
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
+        catch (InvalidOperationException exception)
+        {
+            MessageBox.Show(
+                this,
+                exception.Message,
+                "POS server unavailable",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
         catch (InvalidDataException exception)
         {
             MessageBox.Show(
@@ -1019,6 +1157,11 @@ public partial class MainWindow : Window
             SetStatus($"Product search failed: {exception.Message}");
             return [];
         }
+        catch (InvalidOperationException exception)
+        {
+            SetStatus(exception.Message);
+            return [];
+        }
     }
 
     private IReadOnlyList<ProductLookupResult> GetAllProductResults()
@@ -1033,6 +1176,11 @@ public partial class MainWindow : Window
         catch (SqliteException exception)
         {
             SetStatus($"Could not load products: {exception.Message}");
+            return [];
+        }
+        catch (InvalidOperationException exception)
+        {
+            SetStatus(exception.Message);
             return [];
         }
     }
@@ -1107,6 +1255,7 @@ public partial class MainWindow : Window
 
     private void CartLines_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        _pendingSaleRequestId = null;
         if (e.OldItems is not null)
         {
             foreach (CartLineViewModel line in e.OldItems)
@@ -1126,11 +1275,23 @@ public partial class MainWindow : Window
         UpdateTotals();
     }
 
-    private void CartLine_PropertyChanged(object? sender, PropertyChangedEventArgs e) => UpdateTotals();
+    private void CartLine_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        _pendingSaleRequestId = null;
+        UpdateTotals();
+    }
 
-    private void SaleDiscountBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateTotals();
+    private void SaleDiscountBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _pendingSaleRequestId = null;
+        UpdateTotals();
+    }
 
-    private void CashTenderedBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateTotals();
+    private void CashTenderedBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _pendingSaleRequestId = null;
+        UpdateTotals();
+    }
 
     private void UpdateTotals()
     {
@@ -1270,6 +1431,11 @@ public partial class MainWindow : Window
             ValidationText.Text = $"Could not read the discount setting: {exception.Message}";
             return;
         }
+        catch (InvalidOperationException exception)
+        {
+            ValidationText.Text = exception.Message;
+            return;
+        }
 
         var totalDiscount = lines.Aggregate(
             saleDiscount,
@@ -1285,14 +1451,17 @@ public partial class MainWindow : Window
 
         try
         {
+            var requestId = _pendingSaleRequestId ??= Guid.NewGuid();
             var completedSale = App.Store.CompleteCashSale(new CashSaleRequest(
                 _currentUser.UserId,
                 lines,
                 saleDiscount,
                 cashTendered,
                 managerApprover?.UserId,
-                managerPin));
+                managerPin,
+                requestId));
 
+            _pendingSaleRequestId = null;
             ClearSale();
             SetStatus($"Sale {completedSale.ReceiptNumber} completed. Change: {FormatKes(completedSale.ChangeKes)}.");
             var printNow = MessageBox.Show(
@@ -1375,7 +1544,7 @@ public partial class MainWindow : Window
         {
             try
             {
-                var user = App.Store.Authenticate(nameBox.Text, pinBox.Password);
+                var user = App.Store.VerifyCredentials(nameBox.Text, pinBox.Password);
                 if (user?.Role != PosUserRole.Manager)
                 {
                     errorText.Text = "The name or PIN is not an active manager account.";
@@ -1396,6 +1565,10 @@ public partial class MainWindow : Window
             catch (SqliteException exception)
             {
                 errorText.Text = $"Could not check the manager account: {exception.Message}";
+            }
+            catch (InvalidOperationException exception)
+            {
+                errorText.Text = exception.Message;
             }
         };
         buttons.Children.Add(approveButton);

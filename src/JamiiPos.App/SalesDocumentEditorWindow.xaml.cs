@@ -206,6 +206,11 @@ public partial class SalesDocumentEditorWindow : Window
             ErrorText.Text = $"Could not read the discount setting: {exception.Message}";
             return;
         }
+        catch (InvalidOperationException exception)
+        {
+            ErrorText.Text = exception.Message;
+            return;
+        }
 
         if (checked(totals.LineDiscountKes + totals.SaleDiscountKes) > threshold)
         {
@@ -315,6 +320,11 @@ public partial class SalesDocumentEditorWindow : Window
         catch (SqliteException exception)
         {
             ErrorText.Text = $"Product search failed: {exception.Message}";
+            return [];
+        }
+        catch (InvalidOperationException exception)
+        {
+            ErrorText.Text = exception.Message;
             return [];
         }
     }
@@ -464,7 +474,7 @@ public partial class SalesDocumentEditorWindow : Window
         {
             try
             {
-                authenticatedManager = App.Store.Authenticate(nameBox.Text, pinBox.Password);
+                authenticatedManager = App.Store.VerifyCredentials(nameBox.Text, pinBox.Password);
                 if (authenticatedManager?.Role != PosUserRole.Manager)
                 {
                     authenticatedManager = null;
@@ -481,6 +491,10 @@ public partial class SalesDocumentEditorWindow : Window
             catch (SqliteException exception)
             {
                 errorText.Text = $"Could not check the manager account: {exception.Message}";
+            }
+            catch (InvalidOperationException exception)
+            {
+                errorText.Text = exception.Message;
             }
         };
         buttons.Children.Add(approve);

@@ -262,6 +262,11 @@ public partial class SalesDocumentsWindow : Window
             DocumentsGrid.ItemsSource = null;
             StatusText.Text = exception.Message;
         }
+        catch (InvalidOperationException exception)
+        {
+            DocumentsGrid.ItemsSource = null;
+            StatusText.Text = exception.Message;
+        }
     }
 
     private static void AddField(Panel panel, string label, Control control)

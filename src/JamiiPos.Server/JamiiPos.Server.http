@@ -1,0 +1,135 @@
+# POST examples create real sale, invoice, and payment records. Run them only against a disposable test database.
+@baseUrl = https://jamii-pos-server:5443
+@cashierName = Cashier
+@cashierPin = REPLACE_WITH_CASHIER_PIN
+@managerName = Manager
+@managerPin = REPLACE_WITH_MANAGER_PIN
+@saleRequestId = 11111111-2222-4333-8444-555555555555
+@accessToken = {{login.response.body.$.accessToken}}
+@cashierId = {{login.response.body.$.user.userId}}
+@productId = {{productSearch.response.body.$[0].productId}}
+@receiptNumber = {{sale.response.body.$.receiptNumber}}
+@documentId = {{createInvoice.response.body.$.documentId}}
+
+### Confirm that the server and its database are available
+GET {{baseUrl}}/health
+
+### Check whether users have been configured on the server
+GET {{baseUrl}}/api/session/status
+
+### Sign in as a cashier
+# Use the cashier and manager names/PINs configured on the server.
+# @name login
+POST {{baseUrl}}/api/session/login
+Content-Type: application/json
+
+{
+  "displayName": "{{cashierName}}",
+  "pin": "{{cashierPin}}"
+}
+
+### Verify a manager PIN without replacing the cashier session
+POST {{baseUrl}}/api/session/verify-manager
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "displayName": "{{managerName}}",
+  "pin": "{{managerPin}}"
+}
+
+### Get the manager approval threshold
+GET {{baseUrl}}/api/terminal/discount-threshold
+Authorization: Bearer {{accessToken}}
+
+### List products for the till
+GET {{baseUrl}}/api/products?limit=250
+Authorization: Bearer {{accessToken}}
+
+### Search products (requires the bearer token returned by login)
+# @name productSearch
+GET {{baseUrl}}/api/products/search?query=JB-STAT-001&limit=10
+Authorization: Bearer {{accessToken}}
+
+### Get current stock for the first search result
+GET {{baseUrl}}/api/products/{{productId}}/stock
+Authorization: Bearer {{accessToken}}
+
+### Complete a cash sale
+# @name sale
+POST {{baseUrl}}/api/sales
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "cashierUserId": "{{cashierId}}",
+  "lines": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 1,
+      "discountKes": 0
+    }
+  ],
+  "saleDiscountKes": 0,
+  "cashTenderedKes": 100,
+  "requestId": "{{saleRequestId}}"
+}
+
+### Reprint the sale receipt
+GET {{baseUrl}}/api/receipts/{{receiptNumber}}
+Authorization: Bearer {{accessToken}}
+
+### Create a final invoice
+# @name createInvoice
+POST {{baseUrl}}/api/documents
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "userId": "{{cashierId}}",
+  "type": "Invoice",
+  "customerName": "Test Customer",
+  "customerPhone": "0700000000",
+  "customerAddress": null,
+  "dueDate": null,
+  "notes": "API smoke test",
+  "lines": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 1,
+      "discountKes": 0
+    }
+  ],
+  "saleDiscountKes": 0,
+  "initialPaymentKes": 0,
+  "initialPaymentMethod": null
+}
+
+### Search issued documents
+GET {{baseUrl}}/api/documents?query=Test%20Customer&type=Invoice&limit=10
+Authorization: Bearer {{accessToken}}
+
+### Get the created invoice
+GET {{baseUrl}}/api/documents/{{documentId}}
+Authorization: Bearer {{accessToken}}
+
+### Record a cash payment against the invoice
+POST {{baseUrl}}/api/documents/{{documentId}}/payments
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "userId": "{{cashierId}}",
+  "documentId": "{{documentId}}",
+  "amountKes": 1,
+  "method": "cash",
+  "reference": "API smoke test"
+}
+
+### Get receipt and document shop details
+GET {{baseUrl}}/api/shop-settings
+Authorization: Bearer {{accessToken}}
+
+### Sign out
+POST {{baseUrl}}/api/session/logout
+Authorization: Bearer {{accessToken}}

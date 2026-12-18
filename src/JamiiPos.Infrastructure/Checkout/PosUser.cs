@@ -25,7 +25,8 @@ public sealed record CashSaleRequest(
     long SaleDiscountKes,
     long CashTenderedKes,
     Guid? ManagerApproverUserId = null,
-    string? ManagerApproverPin = null);
+    string? ManagerApproverPin = null,
+    Guid? RequestId = null);
 
 public sealed record CompletedSale(
     Guid SaleId,
