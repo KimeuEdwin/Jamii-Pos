@@ -64,6 +64,11 @@
                                 Click="StockControl_Click"
                                 Visibility="Collapsed"
                                 Style="{StaticResource NavigationButtonStyle}" />
+                        <Button x:Name="WarehouseButton"
+                                Content="Warehouse"
+                                Click="Warehouse_Click"
+                                Visibility="Collapsed"
+                                Style="{StaticResource NavigationButtonStyle}" />
                         <Button x:Name="DailyReportButton"
                                 Content="Daily report"
                                 Click="DailyReport_Click"

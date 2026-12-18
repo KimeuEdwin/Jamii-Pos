@@ -87,6 +87,9 @@ public partial class MainWindow : Window
         StockControlButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
+        WarehouseButton.Visibility = user.Role == PosUserRole.Manager
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         DailyReportButton.Visibility = user.Role == PosUserRole.Manager
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -475,6 +478,27 @@ public partial class MainWindow : Window
             "Review stock levels and recent movement");
     }
 
+    private void Warehouse_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentUser?.Role != PosUserRole.Manager)
+        {
+            SetStatus("Only a manager can manage warehouse stock.");
+            return;
+        }
+
+        if (_cartLines.Count > 0)
+        {
+            SetStatus("Complete or discard the current sale before transferring stock.");
+            return;
+        }
+
+        ShowManagementPage(
+            new WarehouseControlPage(_currentUser),
+            WarehouseButton,
+            "Warehouse",
+            "Receive stock and transfer it to Main Store");
+    }
+
     private void DailyReport_Click(object sender, RoutedEventArgs e)
     {
         if (_currentUser?.Role != PosUserRole.Manager)
@@ -522,6 +546,7 @@ public partial class MainWindow : Window
             CheckoutNavButton,
             ProductsButton,
             StockControlButton,
+            WarehouseButton,
             DailyReportButton,
             ReprintReceiptButton,
             ReceiveStockButton,

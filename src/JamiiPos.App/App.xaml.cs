@@ -13,6 +13,7 @@ public partial class App : Application
     public static PosStore Store { get; private set; } = null!;
     public static ProductCatalogStore ProductCatalog { get; private set; } = null!;
     public static StockReceivingStore StockReceiving { get; private set; } = null!;
+    public static WarehouseInventoryStore WarehouseInventory { get; private set; } = null!;
     public static StockAdjustmentStore StockAdjustment { get; private set; } = null!;
     public static DailyReportStore DailyReport { get; private set; } = null!;
     public static ProductImportStore ProductImport { get; private set; } = null!;
@@ -28,6 +29,7 @@ public partial class App : Application
         Store = new PosStore(Database);
         ProductCatalog = new ProductCatalogStore(Database);
         StockReceiving = new StockReceivingStore(Database);
+        WarehouseInventory = new WarehouseInventoryStore(Database);
         StockAdjustment = new StockAdjustmentStore(Database);
         DailyReport = new DailyReportStore(Database);
         ProductImport = new ProductImportStore(Database);
