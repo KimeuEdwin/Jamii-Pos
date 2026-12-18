@@ -23,6 +23,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="20,22,18,24">
@@ -912,7 +913,18 @@
                        Text="Offline till · Amounts in whole Kenyan shillings"
                        FontSize="12"
                        Foreground="{StaticResource MutedText}"
-                       Margin="24,0,24,12" />
+                       Margin="24,0,24,6" />
+            <Border Grid.Row="3"
+                    Background="White"
+                    BorderBrush="{StaticResource CardBorder}"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,7">
+                <TextBlock Text="© 2026 Jamii Booksellers Limited  |  Developed by: Edwin Kimeu"
+                           FontSize="11"
+                           Foreground="{StaticResource MutedText}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center" />
+            </Border>
         </Grid>
 
         <Border x:Name="ServerOfflineOverlay"
