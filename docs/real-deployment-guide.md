@@ -1,6 +1,6 @@
-# AKILI POS real deployment runbook
+# AKILI v.1.0 real deployment runbook
 
-This runbook is for installing AKILI POS at the shop: one always-on server
+This runbook is for installing AKILI v.1.0 at the shop: one always-on server
 computer, one central database on that computer, and the five cashier
 computers. It is not the one-computer VM demo. Follow the sections in order
 and complete the go-live checklist before accepting real sales.

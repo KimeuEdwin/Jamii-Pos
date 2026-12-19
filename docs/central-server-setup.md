@@ -1,4 +1,4 @@
-# AKILI POS Windows setup guide
+# AKILI v.1.0 Windows setup guide
 
 This guide covers a one-computer Windows test, then the live shop setup with
 one central server and cashier computers. The live system keeps the SQLite
@@ -23,7 +23,7 @@ preparation, installation, cashier rollout, operations and go-live checks.
   the project source repository. Published builds below are self-contained, so the
   server and tills do not need the .NET runtime installed.
 - Do not expose port 5443 to the public internet.
-- AKILI POS is the product name. Existing executable, database, backup, and
+- AKILI v.1.0 is the product release name. Existing executable, database, backup, and
   Windows service identifiers retain their `JamiiPos` names for compatibility.
 
 ## A. Try the app on one Windows testing computer

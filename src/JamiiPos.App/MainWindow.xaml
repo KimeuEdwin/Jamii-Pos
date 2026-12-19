@@ -1,7 +1,7 @@
 <Window x:Class="JamiiPos.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="AKILI POS | Jamii Booksellers Limited"
+        Title="AKILI v.1.0 | Jamii Booksellers Limited"
         Width="1366"
         Height="860"
         MinWidth="1080"
@@ -385,7 +385,7 @@
                                 </Grid>
 
                                 <StackPanel Grid.Row="2" Margin="0,0,0,4">
-                                    <TextBlock Text="AKILI POINT OF SALE"
+                                    <TextBlock Text="AKILI v.1.0 POINT OF SALE"
                                                Foreground="#D7AF61"
                                                FontSize="10"
                                                FontWeight="Bold"
@@ -919,7 +919,7 @@
                     BorderBrush="{StaticResource CardBorder}"
                     BorderThickness="0,1,0,0"
                     Padding="16,7">
-                <TextBlock Text="AKILI POS  |  © 2026 Jamii Booksellers Limited  |  Developed by: Edwin Kimeu"
+                <TextBlock Text="AKILI v.1.0  |  © 2026 Jamii Booksellers Limited  |  Developed by: Edwin Kimeu"
                            FontSize="11"
                            Foreground="{StaticResource MutedText}"
                            HorizontalAlignment="Center"
